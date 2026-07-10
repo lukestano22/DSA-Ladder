@@ -10,8 +10,10 @@ import { OptionCard, type OptionStatus } from '../../components/question/OptionC
 import { isOptionCorrect } from '../../lib/validation';
 import { colors, radius, spacing, typography } from '../../lib/theme';
 import type { RootStackParamList } from '../../navigation/types';
+import { useCompleteLesson } from '../../state/queries/useCompleteLesson';
 import { useLessonQuestions } from '../../state/queries/useLessonQuestions';
 import { useLogAttempt } from '../../state/queries/useLogAttempt';
+import { useSessionStore } from '../../state/stores/useSessionStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Question'>;
 
@@ -19,6 +21,11 @@ export function QuestionScreen({ route, navigation }: Props) {
   const { lessonId, questionIndex = 0 } = route.params;
   const questionsQuery = useLessonQuestions(lessonId);
   const logAttempt = useLogAttempt();
+  const completeLesson = useCompleteLesson();
+
+  const startLesson = useSessionStore((state) => state.startLesson);
+  const addSessionAttempt = useSessionStore((state) => state.addSessionAttempt);
+  const resetSession = useSessionStore((state) => state.resetSession);
 
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
@@ -26,6 +33,10 @@ export function QuestionScreen({ route, navigation }: Props) {
   const questions = questionsQuery.data ?? [];
   const totalQuestions = questions.length;
   const currentQuestion = questions[questionIndex];
+
+  useEffect(() => {
+    startLesson(lessonId);
+  }, [lessonId, startLesson]);
 
   // Lessons mix question types (Section 5.3) — if the question at this
   // index turns out to be fill_blank, hand off to the FillBlank screen
@@ -48,13 +59,32 @@ export function QuestionScreen({ route, navigation }: Props) {
     setIsAnswered(true);
 
     const correct = isOptionCorrect(currentQuestion.options, optionId);
+    addSessionAttempt(correct);
     logAttempt.mutate({ questionId: currentQuestion.id, correct });
   };
 
   const handleContinue = () => {
     const nextIndex = questionIndex + 1;
     if (nextIndex >= totalQuestions) {
-      navigation.goBack();
+      if (completeLesson.isPending) return;
+      const attempts = useSessionStore.getState().sessionAttempts;
+      completeLesson.mutate(
+        { lessonId, attempts },
+        {
+          onSuccess: (result) => {
+            resetSession();
+            if (result.streakExtended) {
+              navigation.navigate('StreakCelebration', {
+                currentStreak: result.currentStreak,
+                accuracy: result.accuracy,
+                lessonsCompleted: result.lessonsCompleted,
+              });
+            } else {
+              navigation.navigate('Main', { screen: 'Home' });
+            }
+          },
+        }
+      );
       return;
     }
     const nextQuestion = questions[nextIndex];

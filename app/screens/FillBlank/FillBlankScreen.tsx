@@ -11,8 +11,10 @@ import { FeedbackBanner } from '../../components/question/FeedbackBanner';
 import { isBlankCorrect } from '../../lib/validation';
 import { colors, radius, spacing, typography } from '../../lib/theme';
 import type { RootStackParamList } from '../../navigation/types';
+import { useCompleteLesson } from '../../state/queries/useCompleteLesson';
 import { useLessonQuestions } from '../../state/queries/useLessonQuestions';
 import { useLogAttempt } from '../../state/queries/useLogAttempt';
+import { useSessionStore } from '../../state/stores/useSessionStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'FillBlank'>;
 
@@ -20,6 +22,11 @@ export function FillBlankScreen({ route, navigation }: Props) {
   const { lessonId, questionIndex = 0 } = route.params;
   const questionsQuery = useLessonQuestions(lessonId);
   const logAttempt = useLogAttempt();
+  const completeLesson = useCompleteLesson();
+
+  const startLesson = useSessionStore((state) => state.startLesson);
+  const addSessionAttempt = useSessionStore((state) => state.addSessionAttempt);
+  const resetSession = useSessionStore((state) => state.resetSession);
 
   const [filledTokens, setFilledTokens] = useState<Record<string, string>>({});
   const [activeBlankId, setActiveBlankId] = useState<string | null>(null);
@@ -30,6 +37,10 @@ export function FillBlankScreen({ route, navigation }: Props) {
   const totalQuestions = questions.length;
   const currentQuestion = questions[questionIndex];
   const solution = currentQuestion?.solutions?.python;
+
+  useEffect(() => {
+    startLesson(lessonId);
+  }, [lessonId, startLesson]);
 
   // Mirror of QuestionScreen's redirect: if this index turns out to hold a
   // multiple-choice question, hand off instead of rendering blanks for it.
@@ -94,13 +105,32 @@ export function FillBlankScreen({ route, navigation }: Props) {
   const handleCheck = () => {
     setChecked(true);
     const correct = solution.blanks.every((blank) => isBlankCorrect(blank, filledTokens[blank.id]));
+    addSessionAttempt(correct);
     logAttempt.mutate({ questionId: currentQuestion.id, correct });
   };
 
   const handleContinue = () => {
     const nextIndex = questionIndex + 1;
     if (nextIndex >= totalQuestions) {
-      navigation.goBack();
+      if (completeLesson.isPending) return;
+      const attempts = useSessionStore.getState().sessionAttempts;
+      completeLesson.mutate(
+        { lessonId, attempts },
+        {
+          onSuccess: (result) => {
+            resetSession();
+            if (result.streakExtended) {
+              navigation.navigate('StreakCelebration', {
+                currentStreak: result.currentStreak,
+                accuracy: result.accuracy,
+                lessonsCompleted: result.lessonsCompleted,
+              });
+            } else {
+              navigation.navigate('Main', { screen: 'Home' });
+            }
+          },
+        }
+      );
       return;
     }
     const nextQuestion = questions[nextIndex];
