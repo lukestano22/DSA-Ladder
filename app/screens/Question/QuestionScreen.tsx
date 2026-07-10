@@ -12,33 +12,32 @@ import { colors, radius, spacing, typography } from '../../lib/theme';
 import type { RootStackParamList } from '../../navigation/types';
 import { useLessonQuestions } from '../../state/queries/useLessonQuestions';
 import { useLogAttempt } from '../../state/queries/useLogAttempt';
-import { useSessionStore } from '../../state/stores/useSessionStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Question'>;
 
 export function QuestionScreen({ route, navigation }: Props) {
-  const { lessonId } = route.params;
+  const { lessonId, questionIndex = 0 } = route.params;
   const questionsQuery = useLessonQuestions(lessonId);
   const logAttempt = useLogAttempt();
-
-  const currentQuestionIndex = useSessionStore((state) => state.currentQuestionIndex);
-  const setCurrentQuestionIndex = useSessionStore((state) => state.setCurrentQuestionIndex);
-  const setActiveLesson = useSessionStore((state) => state.setActiveLesson);
 
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
 
-  useEffect(() => {
-    setActiveLesson(lessonId);
-    setCurrentQuestionIndex(0);
-  }, [lessonId, setActiveLesson, setCurrentQuestionIndex]);
-
   const questions = questionsQuery.data ?? [];
   const totalQuestions = questions.length;
-  const currentQuestion = questions[currentQuestionIndex];
+  const currentQuestion = questions[questionIndex];
+
+  // Lessons mix question types (Section 5.3) — if the question at this
+  // index turns out to be fill_blank, hand off to the FillBlank screen
+  // instead of trying to render options for it.
+  useEffect(() => {
+    if (currentQuestion && currentQuestion.type === 'fill_blank') {
+      navigation.replace('FillBlank', { lessonId, questionIndex });
+    }
+  }, [currentQuestion, lessonId, questionIndex, navigation]);
 
   const progressStyle = useAnimatedStyle(() => ({
-    width: withTiming(totalQuestions > 0 ? `${((currentQuestionIndex + 1) / totalQuestions) * 100}%` : '0%', {
+    width: withTiming(totalQuestions > 0 ? `${((questionIndex + 1) / totalQuestions) * 100}%` : '0%', {
       duration: 250,
     }),
   }));
@@ -53,16 +52,20 @@ export function QuestionScreen({ route, navigation }: Props) {
   };
 
   const handleContinue = () => {
-    if (currentQuestionIndex + 1 >= totalQuestions) {
+    const nextIndex = questionIndex + 1;
+    if (nextIndex >= totalQuestions) {
       navigation.goBack();
       return;
     }
-    setCurrentQuestionIndex(currentQuestionIndex + 1);
-    setSelectedOptionId(null);
-    setIsAnswered(false);
+    const nextQuestion = questions[nextIndex];
+    if (nextQuestion.type === 'fill_blank') {
+      navigation.replace('FillBlank', { lessonId, questionIndex: nextIndex });
+    } else {
+      navigation.replace('Question', { lessonId, questionIndex: nextIndex });
+    }
   };
 
-  if (questionsQuery.isLoading) {
+  if (questionsQuery.isLoading || currentQuestion?.type === 'fill_blank') {
     return (
       <ScreenContainer>
         <View style={styles.center}>
