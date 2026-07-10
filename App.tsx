@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import {
 } from '@expo-google-fonts/jetbrains-mono';
 
 import { RootNavigator } from './app/navigation/RootNavigator';
+import { ensureSession } from './app/lib/auth';
 import { colors } from './app/lib/theme';
 import { queryClient } from './app/lib/queryClient';
 
@@ -38,14 +39,23 @@ export default function App() {
   const [monoLoaded] = useJetBrainsMono({ JetBrainsMono_400Regular, JetBrainsMono_500Medium });
 
   const fontsLoaded = soraLoaded && interLoaded && monoLoaded;
+  const [sessionReady, setSessionReady] = useState(false);
+
+  useEffect(() => {
+    ensureSession()
+      .catch((error) => console.error('Failed to establish a session:', error))
+      .finally(() => setSessionReady(true));
+  }, []);
+
+  const appReady = fontsLoaded && sessionReady;
 
   const onLayoutRootView = useCallback(async () => {
-    if (fontsLoaded) {
+    if (appReady) {
       await SplashScreen.hideAsync();
     }
-  }, [fontsLoaded]);
+  }, [appReady]);
 
-  if (!fontsLoaded) {
+  if (!appReady) {
     return null;
   }
 
