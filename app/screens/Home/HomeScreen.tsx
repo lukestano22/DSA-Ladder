@@ -1,27 +1,22 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 
+import { SkillPath } from '../../components/path/SkillPath';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
 import { useSkillPath } from '../../state/queries/useSkillPath';
 import { useUserStats } from '../../state/queries/useUserStats';
 import { colors, radius, spacing, typography } from '../../lib/theme';
-import type { NodeState } from '../../types';
-
-const stateIcon: Record<NodeState, keyof typeof Feather.glyphMap> = {
-  completed: 'check-circle',
-  active: 'play-circle',
-  locked: 'lock',
-};
-
-const stateColor: Record<NodeState, string> = {
-  completed: colors.success,
-  active: colors.accent,
-  locked: colors.locked,
-};
+import type { SkillPathNode } from '../../types';
 
 export function HomeScreen() {
+  const navigation = useNavigation();
   const skillPath = useSkillPath();
   const userStats = useUserStats();
+
+  const handleNodePress = (node: SkillPathNode) => {
+    navigation.navigate('Question', { lessonId: node.lesson.id });
+  };
 
   return (
     <ScreenContainer>
@@ -45,17 +40,7 @@ export function HomeScreen() {
           <Text style={styles.subtitle}>Couldn&apos;t load the skill path. Pull to retry soon.</Text>
         </View>
       ) : (
-        <View style={styles.list}>
-          {skillPath.data?.map((node) => (
-            <View key={node.lesson.id} style={styles.nodeRow}>
-              <Feather name={stateIcon[node.state]} size={22} color={stateColor[node.state]} />
-              <View style={styles.nodeText}>
-                <Text style={styles.nodeUnit}>{node.unit.name}</Text>
-                <Text style={styles.nodeTitle}>{node.lesson.title}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
+        <SkillPath nodes={skillPath.data ?? []} onNodePress={handleNodePress} />
       )}
     </ScreenContainer>
   );
@@ -67,6 +52,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: spacing.sm,
     paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
   },
   statPill: {
     flexDirection: 'row',
@@ -94,30 +80,5 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.base,
     textAlign: 'center',
     paddingHorizontal: spacing.lg,
-  },
-  list: {
-    marginTop: spacing.lg,
-    gap: spacing.md,
-  },
-  nodeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: colors.bgRaised,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-  },
-  nodeText: {
-    flex: 1,
-  },
-  nodeUnit: {
-    color: colors.textSecondary,
-    fontFamily: typography.body,
-    fontSize: typography.sizes.xs,
-  },
-  nodeTitle: {
-    color: colors.textPrimary,
-    fontFamily: typography.bodySemiBold,
-    fontSize: typography.sizes.base,
   },
 });
