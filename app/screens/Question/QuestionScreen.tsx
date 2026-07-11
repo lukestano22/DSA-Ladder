@@ -11,17 +11,23 @@ import { isOptionCorrect } from '../../lib/validation';
 import { colors, radius, spacing, typography } from '../../lib/theme';
 import type { RootStackParamList } from '../../navigation/types';
 import { useCompleteLesson } from '../../state/queries/useCompleteLesson';
+import { useCompletePlacement } from '../../state/queries/useCompletePlacement';
 import { useLessonQuestions } from '../../state/queries/useLessonQuestions';
 import { useLogAttempt } from '../../state/queries/useLogAttempt';
+import { usePlacementQuestions } from '../../state/queries/usePlacementQuestions';
 import { useSessionStore } from '../../state/stores/useSessionStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Question'>;
 
 export function QuestionScreen({ route, navigation }: Props) {
-  const { lessonId, questionIndex = 0 } = route.params;
-  const questionsQuery = useLessonQuestions(lessonId);
+  const { lessonId, questionIndex = 0, isPlacement = false } = route.params;
+  const lessonQuestionsQuery = useLessonQuestions(isPlacement ? null : lessonId ?? null);
+  const placementQuestionsQuery = usePlacementQuestions(isPlacement);
+  const questionsQuery = isPlacement ? placementQuestionsQuery : lessonQuestionsQuery;
+
   const logAttempt = useLogAttempt();
   const completeLesson = useCompleteLesson();
+  const completePlacement = useCompletePlacement();
 
   const startLesson = useSessionStore((state) => state.startLesson);
   const addSessionAttempt = useSessionStore((state) => state.addSessionAttempt);
@@ -29,23 +35,25 @@ export function QuestionScreen({ route, navigation }: Props) {
 
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
+  const [placementAttempts, setPlacementAttempts] = useState<{ lessonId: string; correct: boolean }[]>([]);
 
   const questions = questionsQuery.data ?? [];
   const totalQuestions = questions.length;
   const currentQuestion = questions[questionIndex];
 
   useEffect(() => {
-    startLesson(lessonId);
-  }, [lessonId, startLesson]);
+    if (!isPlacement && lessonId) startLesson(lessonId);
+  }, [isPlacement, lessonId, startLesson]);
 
   // Lessons mix question types (Section 5.3) — if the question at this
   // index turns out to be fill_blank, hand off to the FillBlank screen
-  // instead of trying to render options for it.
+  // instead of trying to render options for it. Placement quizzes never
+  // include fill_blank questions, so this only applies to real lessons.
   useEffect(() => {
-    if (currentQuestion && currentQuestion.type === 'fill_blank') {
+    if (!isPlacement && lessonId && currentQuestion && currentQuestion.type === 'fill_blank') {
       navigation.replace('FillBlank', { lessonId, questionIndex });
     }
-  }, [currentQuestion, lessonId, questionIndex, navigation]);
+  }, [isPlacement, currentQuestion, lessonId, questionIndex, navigation]);
 
   const progressStyle = useAnimatedStyle(() => ({
     width: withTiming(totalQuestions > 0 ? `${((questionIndex + 1) / totalQuestions) * 100}%` : '0%', {
@@ -59,17 +67,31 @@ export function QuestionScreen({ route, navigation }: Props) {
     setIsAnswered(true);
 
     const correct = isOptionCorrect(currentQuestion.options, optionId);
-    addSessionAttempt(correct);
     logAttempt.mutate({ questionId: currentQuestion.id, correct });
+
+    if (isPlacement) {
+      setPlacementAttempts((prev) => [...prev, { lessonId: currentQuestion.lessonId, correct }]);
+    } else {
+      addSessionAttempt(correct);
+    }
   };
 
   const handleContinue = () => {
     const nextIndex = questionIndex + 1;
+
     if (nextIndex >= totalQuestions) {
+      if (isPlacement) {
+        if (completePlacement.isPending) return;
+        completePlacement.mutate(placementAttempts, {
+          onSuccess: () => navigation.navigate('Main', { screen: 'Home' }),
+        });
+        return;
+      }
+
       if (completeLesson.isPending) return;
       const attempts = useSessionStore.getState().sessionAttempts;
       completeLesson.mutate(
-        { lessonId, attempts },
+        { lessonId: lessonId as string, attempts },
         {
           onSuccess: (result) => {
             resetSession();
@@ -87,15 +109,21 @@ export function QuestionScreen({ route, navigation }: Props) {
       );
       return;
     }
+
+    if (isPlacement) {
+      navigation.replace('Question', { questionIndex: nextIndex, isPlacement: true });
+      return;
+    }
+
     const nextQuestion = questions[nextIndex];
     if (nextQuestion.type === 'fill_blank') {
-      navigation.replace('FillBlank', { lessonId, questionIndex: nextIndex });
+      navigation.replace('FillBlank', { lessonId: lessonId as string, questionIndex: nextIndex });
     } else {
-      navigation.replace('Question', { lessonId, questionIndex: nextIndex });
+      navigation.replace('Question', { lessonId: lessonId as string, questionIndex: nextIndex });
     }
   };
 
-  if (questionsQuery.isLoading || currentQuestion?.type === 'fill_blank') {
+  if (questionsQuery.isLoading || (!isPlacement && currentQuestion?.type === 'fill_blank')) {
     return (
       <ScreenContainer>
         <View style={styles.center}>
@@ -109,7 +137,7 @@ export function QuestionScreen({ route, navigation }: Props) {
     return (
       <ScreenContainer>
         <View style={styles.center}>
-          <Text style={styles.subtitle}>No questions found for this lesson.</Text>
+          <Text style={styles.subtitle}>No questions found.</Text>
         </View>
       </ScreenContainer>
     );

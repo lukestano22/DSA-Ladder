@@ -9,7 +9,7 @@ export type TabParamList = {
 export type RootStackParamList = {
   Onboarding: undefined;
   Main: NavigatorScreenParams<TabParamList>;
-  Question: { lessonId: string; questionIndex?: number; isPlacement?: boolean };
+  Question: { lessonId?: string; questionIndex?: number; isPlacement?: boolean };
   FillBlank: { lessonId: string; questionIndex?: number };
   StreakCelebration: { currentStreak: number; accuracy: number; lessonsCompleted: number };
 };

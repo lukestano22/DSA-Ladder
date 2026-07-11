@@ -1,45 +1,40 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { Button } from '../../components/common/Button';
-import { ScreenContainer } from '../../components/common/ScreenContainer';
-import { colors, spacing, typography } from '../../lib/theme';
 import type { RootStackParamList } from '../../navigation/types';
+import { useCompleteOnboarding } from '../../state/queries/useCompleteOnboarding';
+import { GOALS, GoalStep, type GoalId } from './GoalStep';
+import { PlacementOfferStep } from './PlacementOfferStep';
+import { WelcomeStep } from './WelcomeStep';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
-export function OnboardingScreen({ navigation }: Props) {
-  return (
-    <ScreenContainer>
-      <View style={styles.center}>
-        <Text style={styles.title}>Welcome to DsaLadder</Text>
-        <Text style={styles.subtitle}>
-          Goal selection, placement quiz, and anonymous auth setup will land here.
-        </Text>
-      </View>
-      <Button label="Get started" onPress={() => navigation.replace('Main', { screen: 'Home' })} />
-    </ScreenContainer>
-  );
-}
+type Step = 'welcome' | 'goal' | 'placementOffer';
 
-const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontFamily: typography.display,
-    fontSize: typography.sizes.xl,
-    textAlign: 'center',
-  },
-  subtitle: {
-    color: colors.textSecondary,
-    fontFamily: typography.body,
-    fontSize: typography.sizes.base,
-    textAlign: 'center',
-    paddingHorizontal: spacing.lg,
-  },
-});
+export function OnboardingScreen({ navigation }: Props) {
+  const [step, setStep] = useState<Step>('welcome');
+  const [selectedGoal, setSelectedGoal] = useState<GoalId | null>(null);
+  const completeOnboarding = useCompleteOnboarding();
+
+  const goalMinutes = GOALS.find((goal) => goal.id === selectedGoal)?.minutes ?? GOALS[1].minutes;
+
+  const handleSkipPlacement = () => {
+    completeOnboarding.mutate(goalMinutes);
+    navigation.replace('Main', { screen: 'Home' });
+  };
+
+  const handleStartPlacement = () => {
+    completeOnboarding.mutate(goalMinutes);
+    navigation.replace('Question', { isPlacement: true, questionIndex: 0 });
+  };
+
+  if (step === 'welcome') {
+    return <WelcomeStep onNext={() => setStep('goal')} />;
+  }
+
+  if (step === 'goal') {
+    return <GoalStep selectedGoal={selectedGoal} onSelect={setSelectedGoal} onNext={() => setStep('placementOffer')} />;
+  }
+
+  return <PlacementOfferStep onStart={handleStartPlacement} onSkip={handleSkipPlacement} />;
+}

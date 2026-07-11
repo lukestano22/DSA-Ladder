@@ -264,6 +264,7 @@ export type Database = {
           daily_goal_minutes: number
           last_active_date: string | null
           longest_streak: number
+          onboarding_completed: boolean
           total_xp: number
           user_id: string
         }
@@ -272,6 +273,7 @@ export type Database = {
           daily_goal_minutes?: number
           last_active_date?: string | null
           longest_streak?: number
+          onboarding_completed?: boolean
           total_xp?: number
           user_id: string
         }
@@ -280,6 +282,7 @@ export type Database = {
           daily_goal_minutes?: number
           last_active_date?: string | null
           longest_streak?: number
+          onboarding_completed?: boolean
           total_xp?: number
           user_id?: string
         }

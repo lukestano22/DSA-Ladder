@@ -2,21 +2,13 @@ import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 
+import { shuffled } from '../../lib/shuffle';
 import { colors, radius, spacing, typography } from '../../lib/theme';
 import type { Blank } from '../../types';
 
 interface TokenPickerProps {
   blank: Blank;
   onSelect: (token: string) => void;
-}
-
-function shuffled<T>(items: T[]): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
 }
 
 export function TokenPicker({ blank, onSelect }: TokenPickerProps) {
