@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { getCurrentUser } from '../../lib/auth';
 import { toLocalDateString } from '../../lib/date';
 import { computeStreakUpdate } from '../../lib/streak';
 import { supabase } from '../../lib/supabase';
@@ -25,9 +26,7 @@ export function useCompleteLesson() {
 
   return useMutation({
     mutationFn: async ({ lessonId, attempts }: CompleteLessonInput): Promise<CompleteLessonResult> => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getCurrentUser();
       if (!user) throw new Error('No authenticated user');
 
       const accuracy = lessonAccuracy(attempts);

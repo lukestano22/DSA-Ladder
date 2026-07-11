@@ -14,10 +14,17 @@ import {
   JetBrainsMono_500Medium,
 } from '@expo-google-fonts/jetbrains-mono';
 
+import NetInfo from '@react-native-community/netinfo';
+
 import { RootNavigator } from './app/navigation/RootNavigator';
 import { ensureSession } from './app/lib/auth';
+import { flushPendingAttempts } from './app/lib/attemptSync';
+import { syncContent } from './app/lib/contentSync';
+import { hasCachedContent } from './app/lib/db';
 import { colors } from './app/lib/theme';
 import { queryClient } from './app/lib/queryClient';
+
+const CONTENT_QUERY_KEYS = ['skillPath', 'lessonQuestions', 'placementQuestions', 'reviewQuestions'];
 
 SplashScreen.preventAutoHideAsync();
 
@@ -42,9 +49,45 @@ export default function App() {
   const [sessionReady, setSessionReady] = useState(false);
 
   useEffect(() => {
-    ensureSession()
-      .catch((error) => console.error('Failed to establish a session:', error))
-      .finally(() => setSessionReady(true));
+    async function bootstrap() {
+      try {
+        await ensureSession();
+      } catch (error) {
+        console.error('Failed to establish a session:', error);
+      }
+
+      // Content is small and changes rarely (Section 8) — once it's been
+      // cached once, later launches don't need to wait on it, they just
+      // refresh silently in the background. A first-ever launch has
+      // nothing to show without it, so that one has to wait.
+      const needsInitialSync = !hasCachedContent();
+      const sync = syncContent()
+        .then(() => {
+          for (const key of CONTENT_QUERY_KEYS) {
+            queryClient.invalidateQueries({ queryKey: [key] });
+          }
+        })
+        .catch((error) => console.error('Content sync failed:', error));
+
+      if (needsInitialSync) {
+        await sync;
+      }
+
+      flushPendingAttempts().catch((error) => console.error('Attempt sync flush failed:', error));
+      setSessionReady(true);
+    }
+    bootstrap();
+  }, []);
+
+  useEffect(() => {
+    // Simple retry-on-reconnect (Section 8) — attempts are append-only, so
+    // there's nothing to reconcile, just try sending whatever's queued.
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      if (state.isConnected) {
+        flushPendingAttempts().catch((error) => console.error('Attempt sync flush failed:', error));
+      }
+    });
+    return unsubscribe;
   }, []);
 
   const appReady = fontsLoaded && sessionReady;

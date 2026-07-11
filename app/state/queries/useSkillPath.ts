@@ -1,46 +1,37 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { getCurrentUser } from '../../lib/auth';
+import { getCachedSkillPathContent } from '../../lib/db';
+import { computeSkillPathNodes } from '../../lib/skillPath';
 import { supabase } from '../../lib/supabase';
-import type { NodeState, SkillPathNode } from '../../types';
-
-function toNodeState(isCompleted: boolean, allPreviousCompleted: boolean): NodeState {
-  if (isCompleted) return 'completed';
-  if (allPreviousCompleted) return 'active';
-  return 'locked';
-}
+import type { SkillPathNode } from '../../types';
 
 export function useSkillPath() {
   return useQuery({
     queryKey: ['skillPath'],
     queryFn: async (): Promise<SkillPathNode[]> => {
-      const { data, error } = await supabase
-        .from('view_skill_path_with_progress')
-        .select('*')
-        .order('global_order', { ascending: true });
-      if (error) throw error;
+      // Content (lessons/units/patterns) comes from the local cache so the
+      // path renders even offline; only per-user progress needs the network.
+      const contentRows = getCachedSkillPathContent();
 
-      return (data ?? []).map((row): SkillPathNode => ({
-        lesson: {
-          id: row.lesson_id!,
-          unitId: row.unit_id!,
-          orderIndex: row.lesson_order_index!,
-          title: row.lesson_title!,
-        },
-        unit: {
-          id: row.unit_id!,
-          patternId: row.pattern_id!,
-          name: row.unit_name!,
-          orderIndex: row.unit_order_index!,
-        },
-        pattern: {
-          id: row.pattern_id!,
-          slug: row.pattern_slug!,
-          name: row.pattern_name!,
-          orderIndex: row.pattern_order_index!,
-          description: null,
-        },
-        state: toNodeState(!!row.is_completed, !!row.all_previous_completed),
-      }));
+      let completedLessonIds = new Set<string>();
+      try {
+        const user = await getCurrentUser();
+        if (user) {
+          const { data, error } = await supabase
+            .from('user_progress')
+            .select('lesson_id')
+            .eq('user_id', user.id)
+            .not('completed_at', 'is', null);
+          if (error) throw error;
+          completedLessonIds = new Set(data.map((row) => row.lesson_id));
+        }
+      } catch {
+        // Offline or request failed — fall back to rendering the cached
+        // content with unknown progress rather than a hard error.
+      }
+
+      return computeSkillPathNodes(contentRows, completedLessonIds);
     },
   });
 }

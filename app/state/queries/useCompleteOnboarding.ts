@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { getCurrentUser } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
 
 export function useCompleteOnboarding() {
@@ -7,9 +8,7 @@ export function useCompleteOnboarding() {
 
   return useMutation({
     mutationFn: async (dailyGoalMinutes: number) => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getCurrentUser();
       if (!user) throw new Error('No authenticated user');
 
       const { error } = await supabase

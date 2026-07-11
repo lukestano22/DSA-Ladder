@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { getCurrentUser } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
 
 // A lesson only needs to be represented by a couple of placement
@@ -17,9 +18,7 @@ export function useCompletePlacement() {
 
   return useMutation({
     mutationFn: async (attempts: PlacementAttempt[]) => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getCurrentUser();
       if (!user) throw new Error('No authenticated user');
 
       const byLesson = new Map<string, { correct: number; total: number }>();

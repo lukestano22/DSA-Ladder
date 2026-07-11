@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { getCurrentUser } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
 import type { UserStats } from '../../types';
 
@@ -7,9 +8,7 @@ export function useUserStats() {
   return useQuery({
     queryKey: ['userStats'],
     queryFn: async (): Promise<UserStats> => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getCurrentUser();
       if (!user) throw new Error('No authenticated user');
 
       const { data, error } = await supabase

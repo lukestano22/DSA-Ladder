@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { getCurrentUser } from '../../lib/auth';
+import { getCachedQuestionsByIds } from '../../lib/db';
 import { supabase } from '../../lib/supabase';
-import type { Difficulty, Question, QuestionType, Solutions } from '../../types';
+import type { Question } from '../../types';
 
 const SESSION_LIMIT = 15;
 
@@ -9,9 +11,7 @@ export function useReviewQuestions() {
   return useQuery({
     queryKey: ['reviewQuestions'],
     queryFn: async (): Promise<Question[]> => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getCurrentUser();
       if (!user) throw new Error('No authenticated user');
 
       const { data: attempts, error: attemptsError } = await supabase
@@ -41,30 +41,11 @@ export function useReviewQuestions() {
 
       if (dueQuestionIds.length === 0) return [];
 
-      const { data: questions, error: questionsError } = await supabase
-        .from('questions')
-        .select('*')
-        .in('id', dueQuestionIds);
-      if (questionsError) throw questionsError;
-
-      // Preserve the oldest-due-first order computed above — an `in`
-      // query doesn't guarantee row order matches the id list.
-      const byId = new Map(questions.map((row) => [row.id, row]));
-      return dueQuestionIds
-        .map((id) => byId.get(id))
-        .filter((row): row is NonNullable<typeof row> => !!row)
-        .map((row): Question => ({
-          id: row.id,
-          lessonId: row.lesson_id,
-          type: row.type as QuestionType,
-          orderIndex: row.order_index,
-          prompt: row.prompt,
-          difficulty: row.difficulty as Difficulty,
-          leetcodeRef: row.leetcode_ref,
-          explanation: row.explanation,
-          options: row.options as Question['options'],
-          solutions: row.solutions as Solutions | null,
-        }));
+      // The actual question content (prompt/options/solutions) is "content"
+      // per Section 8, so it comes from the local cache, not another
+      // network round-trip.
+      const byId = new Map(getCachedQuestionsByIds(dueQuestionIds).map((q) => [q.id, q]));
+      return dueQuestionIds.map((id) => byId.get(id)).filter((q): q is Question => !!q);
     },
   });
 }
