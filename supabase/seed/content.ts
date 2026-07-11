@@ -48,7 +48,7 @@ export const patterns: SeedPattern[] = [
   {
     slug: 'two-pointers',
     name: 'Two Pointers',
-    orderIndex: 1,
+    orderIndex: 2,
     description:
       'Use two indices moving through a structure (often from both ends inward) to solve problems in linear time with constant extra space.',
     units: [
@@ -682,7 +682,7 @@ export const patterns: SeedPattern[] = [
   {
     slug: 'sliding-window',
     name: 'Sliding Window',
-    orderIndex: 2,
+    orderIndex: 3,
     description:
       'Grow and shrink a contiguous window over an array or string to track a running property in linear time instead of re-scanning every subrange.',
     units: [
@@ -1302,7 +1302,7 @@ export const patterns: SeedPattern[] = [
   {
     slug: 'fast-slow-pointers',
     name: 'Fast & Slow Pointers',
-    orderIndex: 3,
+    orderIndex: 4,
     description:
       'Move two pointers through a linked structure at different speeds to detect cycles, find midpoints, and solve problems in O(1) extra space.',
     units: [
@@ -1925,7 +1925,7 @@ export const patterns: SeedPattern[] = [
   {
     slug: 'binary-search',
     name: 'Binary Search',
-    orderIndex: 4,
+    orderIndex: 5,
     description:
       'Repeatedly halve a sorted search range (or a range of candidate answers) to find a target in logarithmic time.',
     units: [
@@ -2554,7 +2554,7 @@ def min_eating_speed(piles, h):
   {
     slug: 'dynamic-programming',
     name: 'Dynamic Programming',
-    orderIndex: 5,
+    orderIndex: 6,
     description:
       'Break a problem into overlapping subproblems and build up the answer from smaller, already-solved pieces instead of recomputing them.',
     units: [
@@ -3139,6 +3139,3580 @@ def min_eating_speed(piles, h):
                     correct: false,
                     explanation:
                       'There is no halving of the amount range happening — every amount from 1 up to the target is computed directly.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'dsa-fundamentals',
+    name: 'DSA Fundamentals',
+    orderIndex: 1,
+    description:
+      "The prerequisites: what time and space complexity actually mean, and what arrays and linked lists are, before diving into named patterns.",
+    units: [
+      {
+        orderIndex: 1,
+        name: 'Foundations',
+        lessons: [
+          {
+            orderIndex: 1,
+            title: 'Big-O & Complexity Basics',
+            questions: [
+              {
+                type: 'complexity',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: "You access an element of an array by its index, like arr[5]. What's the time complexity?",
+                explanation:
+                  'Arrays store elements in contiguous memory, so the computer can jump straight to any index with simple arithmetic — no scanning required.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(1)',
+                    correct: true,
+                    explanation:
+                      'The computer calculates the exact memory address of arr[5] directly from the starting address and the index — no searching involved, regardless of how big the array is.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      "That would be true if you had to scan from the start to find position 5 — but array indexing computes the address directly instead.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      'Logarithmic time comes from repeatedly halving a search range — plain array indexing does no searching at all.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'This would require nested work over the whole array — a single index lookup does neither.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'You search for a value in an unsorted array by checking every element one at a time until you find it (or reach the end). What is the time complexity?',
+                explanation:
+                  'Without any structure to exploit, the worst case is checking every single element once.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n)',
+                    correct: true,
+                    explanation:
+                      "In the worst case (the value is last, or not present at all), you check every one of the n elements exactly once.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(1)',
+                    correct: false,
+                    explanation:
+                      "This would only be true if you already knew exactly where the value was — an unsorted array gives you no shortcut.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      "Logarithmic time requires being able to eliminate half the remaining elements each step — that needs sorted order, which this array doesn't have.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n log n)',
+                    correct: false,
+                    explanation:
+                      "That's the cost of sorting the array first — a plain linear scan doesn't sort anything.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'You have a sorted array and repeatedly cut the search range in half to find a value (binary search). What is the time complexity?',
+                explanation:
+                  'Sorted order lets you throw away half the remaining possibilities with every comparison.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(log n)',
+                    correct: true,
+                    explanation:
+                      'Each comparison eliminates half the remaining search range, so it takes about log₂(n) steps to narrow n elements down to one.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      'That would be the cost of checking every element one at a time — halving the range each step is strictly faster.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(1)',
+                    correct: false,
+                    explanation:
+                      "Constant time would mean the number of steps doesn't grow with n — but bigger arrays still need a few more halving steps.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'This would be far slower than necessary — halving the search range each step never requires this much work.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'You have two nested loops, each running n times independently (like comparing every pair of elements in an array). What is the time complexity of the whole thing?',
+                explanation:
+                  'An outer loop of n iterations, each running an inner loop of n iterations, multiplies to n × n.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n²)',
+                    correct: true,
+                    explanation:
+                      'The inner loop runs n times for every one of the n iterations of the outer loop, giving n × n = n² total operations.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      'That would be the cost of a single loop — here the inner loop repeats the work n additional times for each outer iteration.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(2n)',
+                    correct: false,
+                    explanation:
+                      'This would be two separate loops run one after another, not one loop nested inside another.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      "Nested loops that both scan the full input are far more work than a search that halves its range — this isn't that.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 5,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'As n grows very large, which of these time complexities represents the slowest-growing (best) algorithm?',
+                explanation:
+                  'Comparing growth rates is the whole point of Big-O — smaller-growing functions eventually beat larger-growing ones no matter the constants involved.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(log n)',
+                    correct: true,
+                    explanation:
+                      'Logarithmic growth is dramatically slower than linear or quadratic growth — doubling the input barely increases the work at all.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      'Linear time grows proportionally with input size — slower-growing than O(log n) for large n.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'Quadratic time grows much faster than linear or logarithmic time as n increases — this is the worst of the four here.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n log n)',
+                    correct: false,
+                    explanation:
+                      'This grows faster than plain O(n) or O(log n), even though it is still much better than O(n²).',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 6,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'An algorithm creates a brand new array of size n to store a transformed copy of the input. What is the space complexity?',
+                explanation:
+                  'Extra memory that scales directly with the input size is O(n) space, separate from whatever the time complexity is.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n)',
+                    correct: true,
+                    explanation:
+                      'The new array holds n elements, so the extra memory used grows in direct proportion to the input size.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(1)',
+                    correct: false,
+                    explanation:
+                      'Constant space would mean the extra memory used never grows, no matter how large the input — that is not true when a full copy is made.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      'Logarithmic space usually comes from recursion depth in divide-and-conquer algorithms, not from storing a full copy of the input.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'This would require storing something like a full grid or table relative to the input — a single copy of the array is just O(n).',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 7,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'An algorithm uses a fixed number of variables (like a couple of counters), never allocating more memory as the input grows. What is the space complexity?',
+                explanation:
+                  "Extra memory usage that stays the same size no matter how big the input is qualifies as constant, O(1), space.",
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(1)',
+                    correct: true,
+                    explanation:
+                      'A fixed, small number of variables uses the same amount of memory whether the input has 10 elements or 10 million.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      'That would be true if the extra memory grew with the input — a fixed handful of variables does not.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      'This would apply to something like recursion depth in a halving algorithm — a few flat variables involve no such recursion.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n log n)',
+                    correct: false,
+                    explanation:
+                      "This is a time complexity typically associated with efficient sorting, not a description of using a few fixed variables.",
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            title: 'Arrays & Linked Lists 101',
+            questions: [
+              {
+                type: 'pattern_recognition',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "You need constant-time access to elements by their position (index), and the collection's size won't change often. Which structure fits best?",
+                explanation:
+                  'Matching the data structure to how you actually need to access it is the first skill in DSA — arrays are the default when you need direct indexed access.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Array',
+                    correct: true,
+                    explanation:
+                      "Arrays store elements contiguously in memory, so accessing any position by index is O(1) — exactly what's needed here.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Linked List',
+                    correct: false,
+                    explanation:
+                      "A linked list has to walk node by node from the head to reach a given position, making indexed access O(n) instead of O(1).",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Hash Map',
+                    correct: false,
+                    explanation:
+                      "A hash map gives fast lookup by key, but it doesn't preserve a simple 0-to-n-1 positional ordering the way an array does.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Stack',
+                    correct: false,
+                    explanation:
+                      'A stack only allows access to the most recently added element (the top) — not arbitrary access by index.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "You need to frequently insert and remove elements from the front of a collection, and don't need random access by index. Which structure fits best?",
+                explanation:
+                  'Linked lists trade away fast indexed access in exchange for cheap insertion and removal at the ends.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Linked List',
+                    correct: true,
+                    explanation:
+                      'Adding or removing a node at the front just requires updating a couple of pointers — O(1), with no need to shift any other elements.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Array',
+                    correct: false,
+                    explanation:
+                      'Inserting or removing from the front of an array requires shifting every other element over by one, making it O(n) per operation.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Hash Map',
+                    correct: false,
+                    explanation:
+                      "A hash map is built for key-based lookup, not for maintaining an ordered front-to-back sequence you insert into repeatedly.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Binary Search Tree',
+                    correct: false,
+                    explanation:
+                      "A BST is organized for fast searching by value order, not specifically for cheap front-of-sequence insertion.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'Inserting an element at the front of an array of size n requires shifting every existing element over by one position. What is the time complexity?',
+                explanation:
+                  "Moving every one of the n existing elements is directly proportional to the array's size.",
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n)',
+                    correct: true,
+                    explanation:
+                      'Every one of the n existing elements has to move one position to make room, so the work scales directly with n.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(1)',
+                    correct: false,
+                    explanation:
+                      "This would be true for inserting at the END of an array with spare capacity, but inserting at the FRONT forces every element to shift.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      'There is no halving happening here — every single element has to be physically moved over.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'Each element only moves once, not once per other element — that keeps this linear, not quadratic.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'Inserting a new node at the front of a linked list, given a reference to the head, requires no shifting of other nodes. What is the time complexity?',
+                explanation:
+                  'Only a couple of pointer updates are needed, regardless of how many nodes come after.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(1)',
+                    correct: true,
+                    explanation:
+                      "Creating the new node and pointing it at the old head (then updating the head reference) takes the same small amount of work no matter how long the list is.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      'This would be true if you had to walk through the list first — inserting at the front with a known head reference skips that entirely.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      'There is no halving of a search range involved in just re-pointing a couple of references.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n log n)',
+                    correct: false,
+                    explanation:
+                      'This is the complexity of comparison-based sorting, unrelated to a single pointer-update insertion.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 5,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'Complete the function that counts the number of nodes in a singly linked list.',
+                explanation:
+                  "Walking the list means moving to each node's .next reference until you reach the end (None).",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def length(head):
+    count = 0
+    current = head
+    while current:
+        count += 1
+        current = {{blank_1}}
+    return count`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'current.next',
+                        distractors: ['current.next.next', 'head.next', 'current'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 6,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'Complete the function that finds the maximum value in an array.',
+                explanation:
+                  'Whenever a new element beats the current best, that element becomes the new running best.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def find_max(arr):
+    best = arr[0]
+    for num in arr[1:]:
+        if num > best:
+            {{blank_1}}
+    return best`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'best = num',
+                        distractors: ['best = arr[0]', 'num = best', 'return num'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 7,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'Complete the function that safely returns the last character of a string.',
+                explanation:
+                  "Python's negative indexing counts from the end of a sequence, so -1 always refers to the last element regardless of the string's length.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def last_character(s):
+    if len(s) == 0:
+        return None
+    return s[{{blank_1}}]`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: '-1',
+                        distractors: ['len(s)', '0', 'len(s) - 2'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'complexity',
+                orderIndex: 8,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  "Appending an element to the end of Python's built-in list, which keeps some spare capacity for growth. What is the typical time complexity?",
+                explanation:
+                  'Because the list usually has room at the end already, most appends just write into that spare slot without needing to move anything.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(1) on average',
+                    correct: true,
+                    explanation:
+                      "Python's list over-allocates space, so most appends just fill the next free slot — occasionally it has to resize and copy, but averaged over many appends, it works out to O(1) each.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n) every time',
+                    correct: false,
+                    explanation:
+                      "This would be true if every single append triggered a full resize and copy — but that only happens occasionally, not on every call.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      'There is no halving of a search range involved in adding an element to the end of a list.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'This would only happen if every append triggered work proportional to the list size AND that happened repeatedly in a way that compounds — that is not how dynamic array growth works.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'trees-bst',
+    name: 'Trees & BSTs',
+    orderIndex: 7,
+    description:
+      'Traverse and manipulate binary trees and binary search trees using recursive (DFS) or level-by-level (BFS) strategies.',
+    units: [
+      {
+        orderIndex: 1,
+        name: 'Trees & BSTs Basics',
+        lessons: [
+          {
+            orderIndex: 1,
+            title: 'Spotting the Pattern',
+            questions: [
+              {
+                type: 'pattern_recognition',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: 'LC 104',
+                prompt: 'You need to find the maximum depth (height) of a binary tree. Pattern?',
+                explanation:
+                  "A property defined in terms of a node's children naturally maps onto a recursive DFS traversal.",
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Tree DFS (recursive)',
+                    correct: true,
+                    explanation:
+                      "The depth of a node is 1 plus the max depth of its children — a natural recursive (DFS) definition.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Tree BFS (level order)',
+                    correct: false,
+                    explanation:
+                      "BFS also works (count levels), but the recursive DFS definition maps directly onto the problem's structure with less bookkeeping.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      "There's no sorted, ordered range to search over — you're computing a structural property of the whole tree.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Dynamic Programming (1D)',
+                    correct: false,
+                    explanation:
+                      "There's no linear sequence of overlapping subproblems here — this is a tree structure, and the recursion follows its branches directly.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: 'LC 226',
+                prompt: 'You need to swap every left and right child in a binary tree (mirror it). Pattern?',
+                explanation: 'A transformation applied to every node and its children is a direct recursive DFS.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Tree DFS (recursive)',
+                    correct: true,
+                    explanation:
+                      "Swap the current node's children, then recursively invert each subtree — a direct recursive definition.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Tree BFS (level order)',
+                    correct: false,
+                    explanation:
+                      "BFS can do this level by level too, but recursion mirrors the tree's natural recursive structure more directly.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Backtracking',
+                    correct: false,
+                    explanation:
+                      "There's no branching search over choices to undo — every node is visited and swapped exactly once.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Two Pointers',
+                    correct: false,
+                    explanation:
+                      "There's no pair of positions converging — you're recursively transforming a tree structure.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 3,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 102',
+                prompt:
+                  'You need to return the values of a binary tree grouped level by level, top to bottom. Pattern?',
+                explanation: 'Processing all nodes at one depth before the next is the definition of BFS.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Tree BFS (level order)',
+                    correct: true,
+                    explanation:
+                      'Process nodes level by level using a queue, popping all nodes at the current level before moving to the next.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Tree DFS (recursive)',
+                    correct: false,
+                    explanation:
+                      'DFS can also collect this with extra bookkeeping to track depth, but a queue-based BFS naturally processes one level at a time without that extra tracking.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      "There's no sorted range being searched — you're grouping all nodes by their depth in the tree.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Sliding Window',
+                    correct: false,
+                    explanation:
+                      "There's no contiguous array range being tracked — this is a tree traversal problem.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 4,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 98',
+                prompt:
+                  'You need to check whether a binary tree satisfies the BST property (left < node < right) everywhere. Pattern?',
+                explanation:
+                  'Validating a global ordering constraint needs each node to know the valid range inherited from its ancestors.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Tree DFS (with bounds)',
+                    correct: true,
+                    explanation:
+                      'Recursively check each node against a valid (min, max) range, narrowing the range as you descend left or right.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Tree BFS (level order)',
+                    correct: false,
+                    explanation:
+                      "Level-order alone doesn't track the ancestor bounds each node must satisfy — the recursive DFS-with-bounds approach does.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      "This isn't searching for a single value — it's verifying a structural ordering property across the whole tree.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Two Pointers',
+                    correct: false,
+                    explanation:
+                      "There's no pair of positions converging — you're recursively validating a range constraint per node.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 5,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 235',
+                prompt: 'You need to find the lowest common ancestor of two nodes in a binary search tree. Pattern?',
+                explanation:
+                  'BST ordering lets you decide which subtree to descend into without checking both.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Tree DFS (using BST ordering)',
+                    correct: true,
+                    explanation:
+                      'Use the BST property: if both targets are less than the current node, go left; if both greater, go right; otherwise the current node is the split point (the LCA).',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Tree BFS (level order)',
+                    correct: false,
+                    explanation:
+                      "Level order would explore both subtrees without taking advantage of BST ordering to skip one entirely, costing more work than needed.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search (on an array)',
+                    correct: false,
+                    explanation:
+                      'This is on a tree structure, not a sorted array — the guiding idea is similar, but the specific applied technique is DFS using BST ordering.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Backtracking',
+                    correct: false,
+                    explanation:
+                      "There's no need to explore and undo choices — the BST property directly tells you which single direction to go at each step.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 6,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'You recursively visit every node in a binary tree with n nodes exactly once. What is the time complexity?',
+                explanation: 'Visiting each of n nodes exactly once is linear in the number of nodes.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n)',
+                    correct: true,
+                    explanation: 'Each of the n nodes is visited exactly once, so the total work is linear in n.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      'This would apply to a search that skips whole subtrees (like BST search) — visiting every node is not that.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'This would require comparing each node against every other node — a single traversal visits each node just once.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n log n)',
+                    correct: false,
+                    explanation:
+                      "There's no sorting or repeated halving happening in a plain traversal that touches each node once.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 7,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A recursive DFS traversal of a skewed (linked-list-like) binary tree with n nodes uses the call stack. What is the worst-case space complexity?',
+                explanation:
+                  "A degenerate tree has no branching, so the recursion depth equals the number of nodes.",
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n)',
+                    correct: true,
+                    explanation:
+                      "In a skewed tree, each node has only one child, so the recursion goes n levels deep, using O(n) call-stack space in the worst case.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      "This would be the recursion depth for a balanced tree, where each level roughly halves the remaining nodes — a skewed tree has no such balance.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(1)',
+                    correct: false,
+                    explanation:
+                      'Recursive calls each add a frame to the call stack — this is not constant space when the recursion goes n levels deep.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'The call stack only ever holds one frame per level of recursion depth, not a frame per pair of nodes.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            title: 'Implementing Tree Traversals',
+            questions: [
+              {
+                type: 'fill_blank',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: 'LC 104',
+                prompt: 'Complete the recursive solution for the maximum depth of a binary tree.',
+                explanation:
+                  "A node's depth is one more than the deeper of its two subtrees.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def max_depth(root):
+    if not root:
+        return 0
+    left = max_depth(root.left)
+    right = max_depth(root.right)
+    return {{blank_1}}`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: '1 + max(left, right)',
+                        distractors: ['max(left, right)', '1 + left + right', 'left + right'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: 'LC 226',
+                prompt: 'Complete the recursive solution to invert (mirror) a binary tree.',
+                explanation:
+                  "Swapping the left and right children (in a single tuple assignment) and recursing on both handles the whole tree.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def invert_tree(root):
+    if not root:
+        return None
+    root.left, root.right = {{blank_1}}
+    invert_tree(root.left)
+    invert_tree(root.right)
+    return root`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'root.right, root.left',
+                        distractors: ['root.left, root.right', 'root.right, root.right', 'None, None'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 3,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 102',
+                prompt: 'Complete the BFS level-order traversal of a binary tree.',
+                explanation:
+                  'Every child that exists gets pushed onto the queue so it will be processed in its own turn, one level after its parent.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `from collections import deque
+
+def level_order(root):
+    if not root:
+        return []
+    result = []
+    queue = deque([root])
+    while queue:
+        level = []
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            level.append(node.val)
+            if node.left:
+                {{blank_1}}
+            if node.right:
+                queue.append(node.right)
+        result.append(level)
+    return result`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'queue.append(node.left)',
+                        distractors: ['queue.append(node.right)', 'queue.appendleft(node.left)', 'level.append(node.left)'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 4,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 98',
+                prompt: 'Complete the BST validation using inherited (low, high) bounds.',
+                explanation:
+                  "Descending left tightens the upper bound to the current node's value; descending right tightens the lower bound.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def is_valid_bst(root, low=float('-inf'), high=float('inf')):
+    if not root:
+        return True
+    if not (low < root.val < high):
+        return False
+    return (is_valid_bst(root.left, low, {{blank_1}}) and
+            is_valid_bst(root.right, {{blank_2}}, high))`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'root.val',
+                        distractors: ['low', 'high', 'root.val - 1'],
+                      },
+                      {
+                        id: 'blank_2',
+                        correctToken: 'root.val',
+                        distractors: ['high', 'low', 'root.val + 1'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 5,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 235',
+                prompt: 'Complete the iterative BST lowest-common-ancestor solution.',
+                explanation:
+                  'As soon as the two targets fall on different sides (or one equals the current node), the current node is the split point.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def lowest_common_ancestor(root, p, q):
+    current = root
+    while current:
+        if p.val < current.val and q.val < current.val:
+            current = {{blank_1}}
+        elif p.val > current.val and q.val > current.val:
+            current = current.right
+        else:
+            return {{blank_2}}`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'current.left',
+                        distractors: ['current.right', 'current', 'current.left.left'],
+                      },
+                      {
+                        id: 'blank_2',
+                        correctToken: 'current',
+                        distractors: ['root', 'None', 'current.left'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 6,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 105',
+                prompt:
+                  "Given a tree's preorder and inorder traversal arrays, you need to rebuild the original binary tree. Pattern?",
+                explanation:
+                  'The first preorder value tells you the root; inorder tells you which values belong left vs. right of it.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Tree DFS (recursive construction)',
+                    correct: true,
+                    explanation:
+                      'The first preorder value is always the root; find it in inorder to split left/right subtree ranges, then recurse on each half.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Tree BFS (level order)',
+                    correct: false,
+                    explanation:
+                      "Level order doesn't directly expose the split point between left and right subtrees the way preorder/inorder do.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      "You're not searching a sorted range for a value — you're using traversal properties to reconstruct structure.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Dynamic Programming (1D)',
+                    correct: false,
+                    explanation:
+                      "There's no linear sequence of overlapping subproblems — this is a recursive tree-construction problem.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 7,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 543',
+                prompt:
+                  'You need the length of the longest path between any two nodes in a binary tree (the diameter). Pattern?',
+                explanation:
+                  'Combining left and right subtree depths at each node as you return up the recursion is a post-order DFS shape.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Tree DFS (post-order)',
+                    correct: true,
+                    explanation:
+                      "At each node, compute the depth of its left and right subtrees; the diameter through that node is the sum of those depths, tracked as you return up the recursion.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Tree BFS (level order)',
+                    correct: false,
+                    explanation:
+                      "BFS naturally tracks depth level by level but doesn't directly combine left/right subtree depths at each node the way a post-order DFS does.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Two Pointers',
+                    correct: false,
+                    explanation:
+                      "There's no pair of positions converging — you're combining recursive results from subtrees.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Dynamic Programming (1D)',
+                    correct: false,
+                    explanation:
+                      "There's no linear array of states here — the recursion follows the tree's branching structure directly.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 8,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'A DFS traversal visits each of the n nodes in a binary tree exactly once, doing O(1) work per node. What is the time complexity?',
+                explanation: 'Constant work per node, times n nodes, is linear overall.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n)',
+                    correct: true,
+                    explanation: 'Each of the n nodes gets a constant amount of work, so the total is linear in n.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'This would require repeated full scans of the tree per node, not a single pass that touches each node once.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      'A full traversal visits every node, unlike a BST search which can skip whole subtrees.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(1)',
+                    correct: false,
+                    explanation:
+                      'The total work still grows with the number of nodes, so it cannot be constant time overall.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'backtracking',
+    name: 'Backtracking',
+    orderIndex: 8,
+    description:
+      'Explore a branching space of choices by trying one, recursing, and undoing it to try the next — for enumerating combinations, permutations, and valid arrangements.',
+    units: [
+      {
+        orderIndex: 1,
+        name: 'Backtracking Basics',
+        lessons: [
+          {
+            orderIndex: 1,
+            title: 'Spotting the Pattern',
+            questions: [
+              {
+                type: 'pattern_recognition',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: 'LC 46',
+                prompt: 'You need every possible ordering (permutation) of a list of numbers. Pattern?',
+                explanation:
+                  'Building a full arrangement one choice at a time, then undoing it to try the next choice, is the core backtracking loop.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Backtracking',
+                    correct: true,
+                    explanation:
+                      'Build a permutation one element at a time, trying each unused number, and undo (backtrack) the choice after exploring it to try the next option.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      "There's no overlapping subproblem to reuse — each permutation is a distinct arrangement that must be built and explored separately.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Greedy',
+                    correct: false,
+                    explanation:
+                      "There's no single best next choice — you need to explore every valid arrangement, which requires trying and undoing choices.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Sliding Window',
+                    correct: false,
+                    explanation:
+                      "There's no contiguous window here — you're constructing arrangements by exploring and undoing choices.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: 'LC 78',
+                prompt: 'You need every possible subset of a set of distinct numbers. Pattern?',
+                explanation:
+                  'Deciding include-or-exclude for each element, recursively, is a classic backtracking shape.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Backtracking',
+                    correct: true,
+                    explanation:
+                      'At each element, decide to include it or not, recursing on both choices and undoing the decision as you backtrack.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      "Subsets aren't built from optimal overlapping subproblems — you need to enumerate every combination of include/exclude choices explicitly.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      "There's no sorted range to search over — you're enumerating combinations, not searching for one value.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Two Pointers',
+                    correct: false,
+                    explanation:
+                      "There's no pair of positions converging — you're branching over include/exclude decisions for each element.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 3,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 39',
+                prompt: 'You need every unique combination of numbers (reuse allowed) that sum to a target. Pattern?',
+                explanation:
+                  'Exploring which candidates to include, with the freedom to reuse and to backtrack from dead ends, is backtracking.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Backtracking',
+                    correct: true,
+                    explanation:
+                      'Try including each candidate number, recursing with a reduced target, and undo the choice to try the next candidate or skip ahead.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      'DP can count the number of ways, but to list every actual combination you need to explore and backtrack through the choices.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Greedy',
+                    correct: false,
+                    explanation:
+                      'Always picking the largest valid candidate first can miss valid combinations — you need to explore multiple choices and backtrack.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Sliding Window',
+                    correct: false,
+                    explanation:
+                      "There's no contiguous range being tracked — you're exploring combinations of numbers regardless of position.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 4,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 51',
+                prompt: 'You need to place n queens on an n×n board so none attack each other. Pattern?',
+                explanation:
+                  'Placing one queen per row and retreating when a placement leads to a dead end is a textbook backtracking search.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Backtracking',
+                    correct: true,
+                    explanation:
+                      'Place a queen in a row, recurse to the next row, and undo (remove) the queen if no valid placement is found further down, trying the next column.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      'There is no reusable optimal-subproblem structure — each placement choice constrains future placements in a way that requires trying and undoing them.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Greedy',
+                    correct: false,
+                    explanation:
+                      "There's no single locally-best column to pick per row that guarantees a full valid solution — you need to backtrack when a placement leads to a dead end.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      "There's no sorted range to search over — you're exploring a branching space of valid placements.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 5,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 79',
+                prompt:
+                  'You need to check if a word can be traced through adjacent cells in a grid without reusing a cell. Pattern?',
+                explanation:
+                  'Trying to extend a path and un-marking a cell if that path fails is a spatial backtracking search.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Backtracking',
+                    correct: true,
+                    explanation:
+                      "Try extending the path from each matching cell, marking it visited, and undo (unmark) it if that path doesn't lead to the full word.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      'There is no overlapping subproblem to cache — each path attempt depends on which specific cells have already been visited along that path.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Sliding Window',
+                    correct: false,
+                    explanation:
+                      "There's no contiguous window over an array or string — you're exploring paths through a 2D grid.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Two Pointers',
+                    correct: false,
+                    explanation:
+                      "There's no pair of positions converging — you're exploring and undoing path choices through the grid.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 6,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A backtracking solution explores all n! permutations of an array of size n. What is the time complexity (ignoring lower-order factors)?',
+                explanation: 'There are exactly n! distinct orderings of n distinct items.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n!)',
+                    correct: true,
+                    explanation:
+                      'There are exactly n! distinct permutations, and generating each one takes some additional work, so the total is bounded by O(n!) (times a polynomial factor).',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(2ⁿ)',
+                    correct: false,
+                    explanation:
+                      'That would be the size of an include/exclude search space (like subsets), not the number of full orderings of n items.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'This vastly undercounts the number of distinct permutations, which grows factorially, not quadratically.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n log n)',
+                    correct: false,
+                    explanation:
+                      "That's the complexity of sorting — generating every permutation is a much larger search space than that.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 7,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A backtracking solution for subsets tries including or excluding each of n elements. What is the time complexity?',
+                explanation: 'Two choices per element, across n elements, multiplies out to 2ⁿ.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(2ⁿ)',
+                    correct: true,
+                    explanation:
+                      'Each of the n elements has two choices (include or exclude), so the total number of subsets explored is 2ⁿ.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n!)',
+                    correct: false,
+                    explanation:
+                      'Factorial growth corresponds to counting full orderings (permutations), not independent include/exclude choices.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'This vastly undercounts the number of distinct subsets, which grows exponentially, not quadratically.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      'There are exponentially many subsets of a set of size n, not a number that just grows linearly with n.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            title: 'Implementing Backtracking',
+            questions: [
+              {
+                type: 'fill_blank',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: 'LC 78',
+                prompt: 'Complete the backtracking solution for generating all subsets.',
+                explanation:
+                  "After exploring with the element included, remove it (undo) before trying the next candidate — that's the 'backtrack' step.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def subsets(nums):
+    result = []
+    def backtrack(start, current):
+        result.append(current[:])
+        for i in range(start, len(nums)):
+            current.append(nums[i])
+            backtrack(i + 1, current)
+            {{blank_1}}
+    backtrack(0, [])
+    return result`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'current.pop()',
+                        distractors: ['current.append(nums[i])', 'return', 'current.pop(0)'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 2,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 46',
+                prompt: 'Complete the backtracking solution for generating all permutations.',
+                explanation:
+                  'Removing the just-tried element from current after recursing lets the loop try the next candidate in its place.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def permute(nums):
+    result = []
+    def backtrack(current, remaining):
+        if not remaining:
+            result.append(current[:])
+            return
+        for i in range(len(remaining)):
+            current.append(remaining[i])
+            backtrack(current, remaining[:i] + remaining[i + 1:])
+            {{blank_1}}
+    backtrack([], nums)
+    return result`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'current.pop()',
+                        distractors: ['current.append(remaining[i])', 'return', 'remaining.pop()'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 3,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 39',
+                prompt: 'Complete the backtracking solution for Combination Sum.',
+                explanation:
+                  'Undoing the last addition after recursing is what lets the loop try the next candidate instead.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def combination_sum(candidates, target):
+    result = []
+    def backtrack(start, current, remaining):
+        if remaining == 0:
+            result.append(current[:])
+            return
+        if remaining < 0:
+            return
+        for i in range(start, len(candidates)):
+            current.append(candidates[i])
+            backtrack(i, current, remaining - candidates[i])
+            {{blank_1}}
+    backtrack(0, [], target)
+    return result`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'current.pop()',
+                        distractors: ['current.append(candidates[i])', 'return', 'start += 1'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 4,
+                difficulty: 'hard',
+                leetcodeRef: 'LC 51',
+                prompt: 'Complete the N-Queens backtracking solution (column and diagonal tracking).',
+                explanation:
+                  "Every set that was added before recursing has to be cleaned up afterward, or later placements would incorrectly think those diagonals are still occupied.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def solve_n_queens(n):
+    count = 0
+    cols = set()
+    diag1 = set()
+    diag2 = set()
+
+    def backtrack(row):
+        nonlocal count
+        if row == n:
+            count += 1
+            return
+        for col in range(n):
+            if col in cols or (row - col) in diag1 or (row + col) in diag2:
+                continue
+            cols.add(col)
+            diag1.add(row - col)
+            diag2.add(row + col)
+            backtrack(row + 1)
+            cols.remove(col)
+            {{blank_1}}
+            diag2.remove(row + col)
+    backtrack(0)
+    return count`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'diag1.remove(row - col)',
+                        distractors: ['diag1.add(row - col)', 'diag2.remove(row - col)', 'cols.remove(row)'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 5,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 79',
+                prompt: 'Complete the Word Search backtracking solution.',
+                explanation:
+                  "Restoring the original character after exploring all four directions un-marks the cell so other paths can still use it.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `def exist(board, word):
+    rows, cols = len(board), len(board[0])
+
+    def backtrack(r, c, i):
+        if i == len(word):
+            return True
+        if r < 0 or c < 0 or r >= rows or c >= cols or board[r][c] != word[i]:
+            return False
+        temp = board[r][c]
+        board[r][c] = '#'
+        found = (backtrack(r + 1, c, i + 1) or backtrack(r - 1, c, i + 1) or
+                 backtrack(r, c + 1, i + 1) or backtrack(r, c - 1, i + 1))
+        board[r][c] = {{blank_1}}
+        return found
+
+    return any(backtrack(r, c, 0) for r in range(rows) for c in range(cols))`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'temp',
+                        distractors: ["'#'", 'word[i]', 'None'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 6,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 22',
+                prompt: 'You need to generate every valid combination of n pairs of parentheses. Pattern?',
+                explanation:
+                  'Validity depends on the whole path built so far, which is why you try, recurse, and undo characters.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Backtracking',
+                    correct: true,
+                    explanation:
+                      "Build the string one character at a time, only adding a '(' if you have some left and a ')' if it wouldn't make the string invalid, undoing each choice as you backtrack.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      'DP can build valid combinations from smaller valid combinations too, but the direct approach of trying and undoing choices is backtracking.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Greedy',
+                    correct: false,
+                    explanation:
+                      "There's no single always-correct next character — validity depends on the full path so far, so you need to explore and backtrack.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Sliding Window',
+                    correct: false,
+                    explanation:
+                      "There's no contiguous window over an existing sequence — you're constructing new strings choice by choice.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 7,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 17',
+                prompt:
+                  'Given a string of digits, you need every possible letter combination the digits could represent (like an old phone keypad). Pattern?',
+                explanation:
+                  'Picking one letter per digit and undoing the choice to try the next is a direct backtracking shape.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Backtracking',
+                    correct: true,
+                    explanation:
+                      'Pick one letter for the current digit, recurse to the next digit, and undo the choice to try the next letter for the current digit.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      "There's no overlapping optimal-subproblem structure — you need to enumerate every combination explicitly.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Sliding Window',
+                    correct: false,
+                    explanation:
+                      "There's no contiguous range over an array — you're branching over letter choices per digit.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Two Pointers',
+                    correct: false,
+                    explanation:
+                      "There's no pair of positions converging — you're exploring combinations by trying and undoing choices digit by digit.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 8,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 51',
+                prompt:
+                  'A backtracking solution for N-Queens places one queen per row, in a column not already used by a previous row (ignoring diagonal conflicts for this estimate). Modeled this way, what is the size of the raw search space before any pruning?',
+                explanation:
+                  'With one queen per row and no repeated columns, this is exactly the number of ways to assign n distinct columns to n rows.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n!)',
+                    correct: true,
+                    explanation:
+                      'With one queen per row and no column repeats, the raw search space is the number of ways to assign n distinct columns to n rows — exactly n! arrangements, before diagonal pruning cuts many of them out.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(nⁿ)',
+                    correct: false,
+                    explanation:
+                      'That would be the size of the search space if queens could repeat columns (n independent choices per row) — the distinct-column constraint reduces it to n!.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(2ⁿ)',
+                    correct: false,
+                    explanation:
+                      "That's the size of a subset-style search space (include/exclude each of n items), not a per-row column assignment problem.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'That is just the size of the board, not the number of ways to place queens on it.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'heap-top-k',
+    name: 'Heap / Top-K Elements',
+    orderIndex: 9,
+    description:
+      'Maintain a size-bounded heap to efficiently track the k largest, smallest, or most frequent elements without fully sorting the input.',
+    units: [
+      {
+        orderIndex: 1,
+        name: 'Heap Basics',
+        lessons: [
+          {
+            orderIndex: 1,
+            title: 'Spotting the Pattern',
+            questions: [
+              {
+                type: 'pattern_recognition',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: 'LC 215',
+                prompt:
+                  'You need to repeatedly find the kth largest element efficiently, better than fully sorting each time. Pattern?',
+                explanation:
+                  'A size-bounded heap keeps exactly the k best candidates without needing to sort everything.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Heap (Top-K)',
+                    correct: true,
+                    explanation:
+                      'Maintain a min-heap of size k; the smallest element in that heap is always the kth largest overall, updating in O(log k) per insertion.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Sorting',
+                    correct: false,
+                    explanation:
+                      'Sorting the whole array works but costs O(n log n) every time — a size-k heap keeps a running answer in less overall work when queried repeatedly.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      "There's no sorted range with a simple feasibility check here — you need to track the k largest values seen so far.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Two Pointers',
+                    correct: false,
+                    explanation:
+                      "There's no pair of positions converging — you're maintaining a running set of the top k values.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 2,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 347',
+                prompt: 'You need the k most frequent elements in an array. Pattern?',
+                explanation: 'A frequency count feeding a size-k heap is the standard top-k-by-frequency approach.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Heap (Top-K)',
+                    correct: true,
+                    explanation:
+                      'Count frequencies, then use a heap of size k to keep only the k most frequent elements seen so far.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Sorting',
+                    correct: false,
+                    explanation:
+                      'Sorting all elements by frequency works but costs more than necessary — a size-k heap avoids fully sorting everything.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      "There's no overlapping subproblem here — you're selecting the top k values from a frequency count.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Sliding Window',
+                    correct: false,
+                    explanation:
+                      "There's no contiguous range being tracked — you're selecting the most frequent values across the entire array.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 3,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 23',
+                prompt: 'You need to merge k sorted linked lists into one sorted list. Pattern?',
+                explanation:
+                  'Repeatedly picking the smallest of several current candidates is exactly what a heap is built for.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Heap',
+                    correct: true,
+                    explanation:
+                      "Keep the current head of each list in a min-heap; repeatedly pop the smallest, append it to the result, and push that list's next node.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Two Pointers (converging)',
+                    correct: false,
+                    explanation:
+                      'Two pointers work for merging exactly two sorted lists, but with k lists you need to track the smallest of k current candidates at once — that is what a heap is for.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      "There's no overlapping subproblem structure here — you're repeatedly selecting the smallest of several current candidates.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      "There's no single sorted range to search — you're merging multiple already-sorted sequences together.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 4,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 973',
+                prompt: 'You need the k points closest to the origin from a list of points. Pattern?',
+                explanation:
+                  'A max-heap of size k, evicting the current farthest point, keeps exactly the k closest seen so far.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Heap (Top-K)',
+                    correct: true,
+                    explanation:
+                      "Maintain a max-heap of size k by distance; if a new point is closer than the heap's current farthest, swap it in.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Sorting',
+                    correct: false,
+                    explanation:
+                      'Sorting all points by distance works but does more work than necessary when you only need the closest k — a size-k heap avoids sorting the rest.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      "There's no sorted range with a monotonic feasibility check — you're tracking the k smallest distances seen so far.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Sliding Window',
+                    correct: false,
+                    explanation:
+                      "There's no contiguous range over an array — you're selecting points based on a computed distance value, not position.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 5,
+                difficulty: 'hard',
+                leetcodeRef: 'LC 295',
+                prompt:
+                  'You need to support adding numbers one at a time and finding the median efficiently at any point. Pattern?',
+                explanation:
+                  'Splitting the data into two balanced halves via two heaps gives O(log n) inserts and O(1) median lookups.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Two Heaps',
+                    correct: true,
+                    explanation:
+                      'Maintain a max-heap for the lower half and a min-heap for the upper half, keeping them balanced — the median is then at the top of one or both heaps.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Sorting',
+                    correct: false,
+                    explanation:
+                      'Re-sorting after every insertion works but costs O(n log n) each time — two balanced heaps keep insertion and median lookup much cheaper.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      'Binary search could find an insertion point in a sorted structure, but maintaining that sorted structure on every insert is the expensive part — two heaps avoid full re-sorting.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      "There's no overlapping subproblem here — you're maintaining a running structure that supports efficient median queries.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 6,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'You maintain a heap of size k while scanning through n elements, doing a push/pop on the heap for each. What is the overall time complexity?',
+                explanation: 'Each of n elements costs O(log k), the height of the size-k heap.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n log k)',
+                    correct: true,
+                    explanation:
+                      'Each of the n elements triggers a heap operation costing O(log k) (since the heap never grows beyond size k), giving O(n log k) overall.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n log n)',
+                    correct: false,
+                    explanation:
+                      'That would be the cost of sorting the entire input — keeping the heap bounded to size k is specifically what avoids that.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(n * k)',
+                    correct: false,
+                    explanation:
+                      "That would be the cost of comparing each element against all k current heap elements directly, rather than using the heap's O(log k) structure.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      'This ignores the cost of maintaining the heap altogether, which is not constant time per operation.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 7,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'A min-heap (binary heap) of size k is kept in memory while scanning a much larger input of size n. What is the space complexity?',
+                explanation: 'The heap only ever grows to hold k elements, independent of n.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(k)',
+                    correct: true,
+                    explanation:
+                      'The heap only ever holds k elements, regardless of how large the input being scanned is.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      'That would be the cost of storing the entire input — the whole point of a size-k heap is to avoid that.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(log k)',
+                    correct: false,
+                    explanation:
+                      'Logarithmic space would relate to recursion depth or heap height, not the number of elements actually stored.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(1)',
+                    correct: false,
+                    explanation:
+                      'The heap does grow to hold k elements — that is not constant regardless of k.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            title: 'Implementing Heaps',
+            questions: [
+              {
+                type: 'fill_blank',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: 'LC 215',
+                prompt: 'Complete the min-heap-of-size-k solution for the kth largest element.',
+                explanation:
+                  "Once the heap grows past size k, pop the smallest element to discard it — what's left is always the k largest values seen so far, with the kth largest at the top.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import heapq
+
+def find_kth_largest(nums, k):
+    heap = []
+    for num in nums:
+        heapq.heappush(heap, num)
+        if len(heap) > k:
+            {{blank_1}}
+    return heap[0]`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'heapq.heappop(heap)',
+                        distractors: ['heapq.heappush(heap, num)', 'heap.pop()', 'heap.remove(num)'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 2,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 347',
+                prompt: 'Complete the top-k-frequent-elements solution using a heap.',
+                explanation:
+                  'Pushing (frequency, value) tuples lets the heap order by frequency automatically; keeping the heap size at k leaves exactly the k most frequent elements.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import heapq
+from collections import Counter
+
+def top_k_frequent(nums, k):
+    counts = Counter(nums)
+    heap = []
+    for num, freq in counts.items():
+        heapq.heappush(heap, (freq, num))
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return [num for freq, num in {{blank_1}}]`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'heap',
+                        distractors: ['counts', 'nums', 'sorted(heap)'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 3,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 23',
+                prompt: 'Complete the merge-k-sorted-lists solution using a heap.',
+                explanation:
+                  "After popping the smallest current head, push that same list's next node into the heap so it stays in the running for the next-smallest pick.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import heapq
+
+def merge_k_lists(lists):
+    heap = []
+    for i, node in enumerate(lists):
+        if node:
+            heapq.heappush(heap, (node.val, i, node))
+
+    dummy = tail = ListNode()
+    while heap:
+        val, i, node = heapq.heappop(heap)
+        tail.next = node
+        tail = tail.next
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, {{blank_1}}))
+    return dummy.next`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'node.next',
+                        distractors: ['node', 'node.next.next', 'dummy'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 4,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 973',
+                prompt: 'Complete the k-closest-points solution using a negated max-heap of size k.',
+                explanation:
+                  "Negating the distance turns Python's min-heap into an effective max-heap by distance, so popping removes the current farthest point once the heap exceeds size k.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import heapq
+
+def k_closest(points, k):
+    heap = []
+    for x, y in points:
+        dist = x * x + y * y
+        heapq.heappush(heap, (-dist, x, y))
+        if len(heap) > k:
+            {{blank_1}}
+    return [(x, y) for _, x, y in heap]`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'heapq.heappop(heap)',
+                        distractors: ['heapq.heappush(heap, (x, y))', 'heap.pop()', 'heap.remove((x,y))'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 5,
+                difficulty: 'hard',
+                leetcodeRef: 'LC 295',
+                prompt: 'Complete the two-heap median-finder solution.',
+                explanation:
+                  'The small heap stores negated values to act as a max-heap; when it holds the extra middle element, negating its top gives the true median value.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import heapq
+
+class MedianFinder:
+    def __init__(self):
+        self.small = []  # max-heap (negated)
+        self.large = []  # min-heap
+
+    def add_num(self, num):
+        heapq.heappush(self.small, -num)
+        heapq.heappush(self.large, -heapq.heappop(self.small))
+        if len(self.large) > len(self.small):
+            heapq.heappush(self.small, -heapq.heappop(self.large))
+
+    def find_median(self):
+        if len(self.small) > len(self.large):
+            return {{blank_1}}
+        return (-self.small[0] + self.large[0]) / 2`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: '-self.small[0]',
+                        distractors: ['self.small[0]', 'self.large[0]', '-self.large[0]'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 6,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 703',
+                prompt:
+                  'You need to support repeatedly adding numbers to a stream and always being able to report the current kth largest. Pattern?',
+                explanation: 'A persistent size-k heap across the whole stream updates the answer incrementally.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Heap (Top-K)',
+                    correct: true,
+                    explanation:
+                      'Maintain a min-heap of size k across the whole stream; the top of the heap is always the current kth largest after each addition.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Sorting',
+                    correct: false,
+                    explanation:
+                      're-sorting the whole stream after every addition works but is far more expensive than maintaining a size-k heap incrementally.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Binary Search',
+                    correct: false,
+                    explanation:
+                      'There is no static sorted array to search — the data arrives incrementally and the running answer must update as it does.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Two Pointers',
+                    correct: false,
+                    explanation:
+                      "There's no pair of positions converging — you're maintaining a running top-k set as new values arrive.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 7,
+                difficulty: 'medium',
+                leetcodeRef: 'LC 692',
+                prompt: 'You need the k most frequent words in a list, with ties broken alphabetically. Pattern?',
+                explanation:
+                  'A heap ordered by (frequency, word) naturally handles both the ranking and the tie-break rule.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Heap (Top-K)',
+                    correct: true,
+                    explanation:
+                      'Count frequencies, then use a heap ordered by (frequency, word) to keep the k best candidates, with the tie-breaking rule built into the comparison.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Sorting',
+                    correct: false,
+                    explanation:
+                      'Sorting all words by frequency and then alphabetically works, but a size-k heap avoids fully sorting words outside the top k.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Backtracking',
+                    correct: false,
+                    explanation:
+                      "There's no branching set of choices to explore and undo — you're selecting the top k values from a frequency count with a tie-break rule.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Dynamic Programming',
+                    correct: false,
+                    explanation:
+                      "There's no overlapping subproblem here — you're selecting the top k frequent words directly from counted frequencies.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 8,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'You maintain two balanced heaps (each up to size n/2) while processing a stream of n numbers, doing a heap operation for each. What is the overall time complexity?',
+                explanation: 'Each of n insertions costs O(log n) to keep the heaps balanced.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'O(n log n)',
+                    correct: true,
+                    explanation:
+                      'Each of the n insertions costs O(log n) to maintain the heaps, so the total across the whole stream is O(n log n).',
+                  },
+                  {
+                    id: 'b',
+                    label: 'O(n)',
+                    correct: false,
+                    explanation:
+                      'This ignores the cost of maintaining heap order on every insertion, which is logarithmic, not constant.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'O(n²)',
+                    correct: false,
+                    explanation:
+                      'That would be the cost of a naive re-sort or re-scan after every single insertion — heaps avoid that with logarithmic updates.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'O(log n)',
+                    correct: false,
+                    explanation:
+                      'This only accounts for a single insertion, not the full stream of n insertions.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'os-processes-memory',
+    name: 'OS: Processes & Memory',
+    orderIndex: 10,
+    description:
+      'The operating-systems fundamentals that come up in interviews: processes vs. threads, virtual memory, and how programs actually run on a machine.',
+    units: [
+      {
+        orderIndex: 1,
+        name: 'Processes & Memory',
+        lessons: [
+          {
+            orderIndex: 1,
+            title: 'Processes & Memory Basics',
+            questions: [
+              {
+                type: 'pattern_recognition',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'A program is loaded into memory and begins executing. What do we call this running instance of the program?',
+                explanation:
+                  "A process is the OS's fundamental unit of a running program, with its own isolated resources.",
+                options: [
+                  {
+                    id: 'a',
+                    label: 'A process',
+                    correct: true,
+                    explanation:
+                      'A process is a running instance of a program, with its own memory space, resources, and execution state.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'A thread',
+                    correct: false,
+                    explanation:
+                      'A thread is a unit of execution within a process — a process can contain multiple threads sharing the same memory space.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'A thread pool',
+                    correct: false,
+                    explanation:
+                      'A thread pool is a set of reusable worker threads managed together, not the term for a single running program instance.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'A kernel module',
+                    correct: false,
+                    explanation:
+                      "A kernel module extends the operating system's kernel itself, not a running user program.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  'Multiple threads within the same process want to run concurrently. What do they share by default?',
+                explanation:
+                  'Shared memory is exactly what makes threads lighter-weight than separate processes.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'The same memory address space',
+                    correct: true,
+                    explanation:
+                      'Threads within a process share the same memory space (heap, global variables, open files), which is what makes them lightweight compared to processes.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Separate memory address spaces',
+                    correct: false,
+                    explanation:
+                      'Separate memory address spaces is what distinguishes different processes from each other, not threads within the same process.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Nothing — threads are fully isolated',
+                    correct: false,
+                    explanation:
+                      'Full isolation describes separate processes, not threads, which specifically share their memory space by design.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Separate copies of the entire program',
+                    correct: false,
+                    explanation:
+                      "Threads don't duplicate the program's memory — they run within the same process's existing memory.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "A process tries to access memory it doesn't own or hasn't been allocated. What typically happens?",
+                explanation: 'The OS enforces memory protection between processes to prevent this kind of access.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'A segmentation fault (crash)',
+                    correct: true,
+                    explanation:
+                      "The OS's memory protection detects the invalid access and terminates the process with a segmentation fault, protecting other processes and the kernel.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'The OS silently allocates it',
+                    correct: false,
+                    explanation:
+                      "The OS doesn't silently grant unauthorized memory access — that would break the isolation between processes.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'It reads back all zeros with no error',
+                    correct: false,
+                    explanation:
+                      'Invalid memory access is caught and reported as a fault, not silently returned as zeroed data.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'It pauses until that memory is freed elsewhere',
+                    correct: false,
+                    explanation:
+                      "This describes waiting for a resource, which is different from an outright invalid memory access, which is rejected immediately.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 4,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'What is the purpose of virtual memory?',
+                explanation:
+                  'Virtual memory decouples the addresses a program sees from the actual physical layout of RAM.',
+                options: [
+                  {
+                    id: 'a',
+                    label:
+                      'Give each process the illusion of a large, contiguous, private address space, independent of physical RAM layout',
+                    correct: true,
+                    explanation:
+                      "Virtual memory maps each process's logical addresses to physical RAM (or disk), giving isolation and simplifying the programming model.",
+                  },
+                  {
+                    id: 'b',
+                    label: "Make the CPU's clock run faster",
+                    correct: false,
+                    explanation:
+                      'Virtual memory is about address space management, not CPU clock speed.',
+                  },
+                  {
+                    id: 'c',
+                    label: "Store the file system's directory structure",
+                    correct: false,
+                    explanation:
+                      'That describes file system metadata, a different OS subsystem from virtual memory management.',
+                  },
+                  {
+                    id: 'd',
+                    label:
+                      'Allow multiple processes to share the exact same physical memory addresses without protection',
+                    correct: false,
+                    explanation:
+                      'Virtual memory specifically provides isolation between processes, not unrestricted shared access to the same physical addresses.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 5,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'A system runs out of physical RAM. What can the OS do to keep processes running?',
+                explanation: 'Swapping moves less-active memory to disk to free up physical RAM.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Swap (page) some memory out to disk',
+                    correct: true,
+                    explanation:
+                      'The OS can move less-recently-used memory pages to disk (swap space), freeing physical RAM for active use — at the cost of slower access if that data is needed again.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Immediately terminate the process',
+                    correct: false,
+                    explanation:
+                      "Termination is a last resort, not the OS's first response to memory pressure — swapping is tried first.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'Ignore the memory request silently',
+                    correct: false,
+                    explanation:
+                      "The OS actively manages memory pressure through paging rather than silently ignoring allocation requests.",
+                  },
+                  {
+                    id: 'd',
+                    label: "Shrink the CPU's clock speed",
+                    correct: false,
+                    explanation:
+                      'CPU clock speed is unrelated to how the OS manages physical memory pressure.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 6,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: "What's the key difference between a program's stack and heap memory?",
+                explanation:
+                  'The stack is for automatic, scoped storage; the heap is for storage that outlives a single function call.',
+                options: [
+                  {
+                    id: 'a',
+                    label:
+                      'The stack stores function call frames and local variables with automatic, LIFO cleanup; the heap stores dynamically allocated memory that persists until explicitly freed',
+                    correct: true,
+                    explanation:
+                      'This is exactly the distinction — the stack unwinds automatically as functions return, while heap memory sticks around until it is explicitly freed (or garbage collected).',
+                  },
+                  {
+                    id: 'b',
+                    label: 'The stack is always slower to access than the heap',
+                    correct: false,
+                    explanation:
+                      'In practice the stack is typically faster to allocate from than the heap, not slower — but the defining difference is lifetime and management, not raw speed.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'The heap is used only by the operating system, never by user programs',
+                    correct: false,
+                    explanation:
+                      'User programs routinely allocate heap memory (e.g. via malloc or an object constructor) — it is not OS-exclusive.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'There is no meaningful difference between them',
+                    correct: false,
+                    explanation:
+                      'They serve genuinely different purposes: automatic scoped storage (stack) versus long-lived dynamic storage (heap).',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 7,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'Two separate processes need to exchange data. Which of these is a valid way for them to do it?',
+                explanation:
+                  "Because processes don't share memory, the OS has to provide explicit channels for them to communicate.",
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Pipes, message queues, or shared memory segments provided by the OS',
+                    correct: true,
+                    explanation:
+                      'Because processes have separate memory spaces, they need OS-provided mechanisms like pipes, message queues, sockets, or shared memory segments to exchange data.',
+                  },
+                  {
+                    id: 'b',
+                    label: "Directly reading each other's stack variables",
+                    correct: false,
+                    explanation:
+                      "Separate processes have isolated memory spaces — one process cannot directly read another's stack without an OS-provided mechanism.",
+                  },
+                  {
+                    id: 'c',
+                    label: "Directly calling each other's in-memory functions",
+                    correct: false,
+                    explanation:
+                      'A process cannot invoke a function living in another process\'s isolated address space without going through the OS.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'They cannot communicate under any circumstances',
+                    correct: false,
+                    explanation:
+                      'Inter-process communication is a well-supported OS feature, not an impossibility.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            title: 'Memory & Processes in Practice',
+            questions: [
+              {
+                type: 'fill_blank',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'Complete the code so a shared counter is safely incremented from multiple threads.',
+                explanation:
+                  'Acquiring the same lock object before modifying shared state ensures only one thread can increment the counter at a time, preventing a race condition.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import threading
+
+counter = 0
+lock = threading.Lock()
+
+def increment():
+    global counter
+    for _ in range(100000):
+        with {{blank_1}}:
+            counter += 1`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'lock',
+                        distractors: ['threading.Lock()', 'counter', 'None'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 2,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'Complete the code that distinguishes parent and child process after forking.',
+                explanation:
+                  "os.fork() returns 0 in the newly created child process, and the child's actual process ID in the parent process — this is how the same code path can distinguish which process it's running in.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import os
+
+pid = os.fork()
+if pid == {{blank_1}}:
+    print("This is the child process")
+else:
+    print(f"This is the parent process, child pid is {pid}")`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: '0',
+                        distractors: ['1', '-1', 'None'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 3,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'Complete the thread-safe producer/consumer code using a Queue.',
+                explanation:
+                  "A thread-safe Queue's get() method blocks until an item is available, safely handing off data between producer and consumer threads without a manual lock.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import queue
+
+q = queue.Queue()
+
+def producer():
+    for i in range(5):
+        q.put(i)
+
+def consumer():
+    while True:
+        item = {{blank_1}}
+        if item is None:
+            break
+        print(item)`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'q.get()',
+                        distractors: ['q.put()', 'q.pop()', 'q[0]'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 4,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'Complete the code so both tasks acquire shared locks in a consistent order, avoiding deadlock.',
+                explanation:
+                  'Deadlock from circular waiting is avoided when every thread acquires shared locks in the same consistent order — here, always lock_a before lock_b.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import threading
+
+lock_a = threading.Lock()
+lock_b = threading.Lock()
+
+def task_1():
+    with lock_a:
+        with lock_b:
+            do_work()
+
+def task_2():
+    # Always acquire in the same order as task_1 to avoid deadlock.
+    with {{blank_1}}:
+        with lock_b:
+            do_work()`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'lock_a',
+                        distractors: ['lock_b', 'threading.Lock()', 'lock_a, lock_b'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 5,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'Complete the code so each worker process shares the same counter across process boundaries.',
+                explanation:
+                  'multiprocessing.Value creates a piece of memory shared across process boundaries — passing the Value object itself (not just its current value) lets each process read and modify the same shared memory.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `from multiprocessing import Process, Value
+
+def add_one(shared_counter):
+    shared_counter.value += 1
+
+if __name__ == '__main__':
+    counter = Value('i', 0)
+    processes = [Process(target=add_one, args=({{blank_1}},)) for _ in range(4)]
+    for p in processes:
+        p.start()
+    for p in processes:
+        p.join()`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'counter',
+                        distractors: ['counter.value', '0', "Value('i', 0)"],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 6,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A process is waiting for a lock held by another process, which is in turn waiting for a lock held by the first process. What is this called?',
+                explanation: 'A circular wait where nobody can proceed is the definition of deadlock.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Deadlock',
+                    correct: true,
+                    explanation:
+                      'Two (or more) processes each waiting on a resource held by the other, with neither able to proceed, is the definition of deadlock.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Starvation',
+                    correct: false,
+                    explanation:
+                      'Starvation is when a process is repeatedly denied a resource it needs, not necessarily due to a circular wait.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Race condition',
+                    correct: false,
+                    explanation:
+                      'A race condition is when the outcome depends on the timing of unsynchronized access, not on a circular waiting deadlock.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Thrashing',
+                    correct: false,
+                    explanation:
+                      'Thrashing is when a system spends most of its time swapping memory pages instead of doing useful work, a different problem from deadlock.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 7,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A system is spending almost all its time swapping pages in and out of memory instead of executing processes. What is this called?',
+                explanation: 'Excessive paging that crowds out real work is called thrashing.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Thrashing',
+                    correct: true,
+                    explanation:
+                      "Thrashing occurs when there's too little physical memory for the active working set, causing constant paging activity instead of real progress.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Deadlock',
+                    correct: false,
+                    explanation:
+                      'Deadlock is processes stuck waiting on each other, not memory constantly being swapped in and out.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Starvation',
+                    correct: false,
+                    explanation:
+                      'Starvation is a resource-access fairness problem, not specifically excessive memory paging.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Context switching',
+                    correct: false,
+                    explanation:
+                      'Context switching is the normal act of the CPU switching between processes — thrashing specifically refers to excessive memory paging overhead.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 8,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A context switch between processes involves saving and restoring CPU registers and process state. Which of these is a direct cost of context switching?',
+                explanation:
+                  'The CPU time spent on the switch itself is time not spent running any process at all.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'CPU time spent saving/restoring state instead of running processes',
+                    correct: true,
+                    explanation:
+                      "Every context switch has real overhead — the CPU cycles spent saving and restoring state are cycles not spent making progress on any process's actual work.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Permanent loss of the process\'s data',
+                    correct: false,
+                    explanation:
+                      'A context switch preserves the process\'s state so it can resume correctly later — it does not lose its data.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Increased disk space usage',
+                    correct: false,
+                    explanation:
+                      'Context switching is a CPU/memory-state operation, not something that consumes additional disk space.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'No cost — context switches are effectively free',
+                    correct: false,
+                    explanation:
+                      'Context switches have measurable overhead, which is why operating systems try to minimize unnecessary switching.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'os-concurrency-scheduling',
+    name: 'OS: Concurrency & Scheduling',
+    orderIndex: 11,
+    description:
+      'How operating systems coordinate multiple threads safely and decide which process runs next.',
+    units: [
+      {
+        orderIndex: 1,
+        name: 'Concurrency & Scheduling',
+        lessons: [
+          {
+            orderIndex: 1,
+            title: 'Concurrency & Scheduling Basics',
+            questions: [
+              {
+                type: 'pattern_recognition',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'Multiple threads increment a shared counter without any synchronization. What can go wrong?',
+                explanation:
+                  'Unsynchronized access to shared, mutable state is the definition of a race condition.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'A race condition, where updates can be lost or corrupted',
+                    correct: true,
+                    explanation:
+                      "Two threads reading and writing the counter at overlapping times can overwrite each other's updates, silently losing increments.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Nothing — integer increments are always thread-safe',
+                    correct: false,
+                    explanation:
+                      "Incrementing usually involves a read, add, and write as separate steps under the hood — those steps can interleave unsafely between threads.",
+                  },
+                  {
+                    id: 'c',
+                    label: 'The program will always crash immediately',
+                    correct: false,
+                    explanation:
+                      "This kind of bug typically corrupts the result silently rather than crashing — that's part of what makes race conditions hard to catch.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'The counter will automatically synchronize itself',
+                    correct: false,
+                    explanation:
+                      'Shared variables do not self-synchronize — that is exactly what a lock or other synchronization primitive is needed for.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'What is a mutex used for?',
+                explanation: 'Mutual exclusion is exactly what "mutex" is short for.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Ensuring only one thread can access a critical section of code at a time',
+                    correct: true,
+                    explanation:
+                      'A mutex (mutual exclusion lock) is acquired before entering a critical section and released after, so only one thread can be inside at once.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Speeding up thread creation',
+                    correct: false,
+                    explanation:
+                      'A mutex is a synchronization tool for safe shared access, not a mechanism for creating threads faster.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Allocating memory for a new process',
+                    correct: false,
+                    explanation:
+                      'Memory allocation is handled separately by the OS or a memory allocator, not by a mutex.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Deciding which process runs next on the CPU',
+                    correct: false,
+                    explanation:
+                      "That's the job of the CPU scheduler, a different OS component from a mutex.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 3,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A CPU scheduler gives every process a small, fair slice of CPU time before moving to the next one, cycling through repeatedly. What scheduling algorithm is this?',
+                explanation: 'Cycling through processes with fixed time slices is the definition of Round Robin.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Round Robin',
+                    correct: true,
+                    explanation:
+                      'Round Robin gives each process a fixed time quantum in turn, cycling back to the start of the queue — a simple, fair way to share the CPU.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'First-Come First-Served',
+                    correct: false,
+                    explanation:
+                      'First-Come First-Served runs each process to completion in arrival order, without cycling through fixed time slices.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Shortest Job First',
+                    correct: false,
+                    explanation:
+                      'Shortest Job First always picks the process with the smallest estimated run time next, not a fixed rotating time slice.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Priority Scheduling',
+                    correct: false,
+                    explanation:
+                      "Priority scheduling picks the highest-priority process next, rather than cycling fairly through all processes.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 4,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A CPU scheduler always runs whichever ready process has the shortest estimated run time next. What scheduling algorithm is this?',
+                explanation: 'This is the defining rule of Shortest Job First scheduling.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Shortest Job First (SJF)',
+                    correct: true,
+                    explanation:
+                      'SJF minimizes average waiting time by always running the process expected to finish quickest next.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Round Robin',
+                    correct: false,
+                    explanation:
+                      'Round Robin gives every process the same fixed time slice in turn, regardless of how long each is estimated to take.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'First-Come First-Served',
+                    correct: false,
+                    explanation:
+                      'First-Come First-Served runs processes strictly in arrival order, not by estimated run time.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Multilevel Feedback Queue',
+                    correct: false,
+                    explanation:
+                      "This is a more complex scheme that adjusts a process's priority over time — the simple 'always shortest next' rule described here is SJF.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 5,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A low-priority process never gets CPU time because higher-priority processes keep arriving. What is this called?',
+                explanation: 'Indefinitely being denied a needed resource is the definition of starvation.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Starvation',
+                    correct: true,
+                    explanation:
+                      'Starvation is when a process is repeatedly passed over and never gets the resource (here, CPU time) it needs to make progress.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'Deadlock',
+                    correct: false,
+                    explanation:
+                      'Deadlock is a circular wait between processes, not one process being repeatedly deprioritized by a scheduler.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Thrashing',
+                    correct: false,
+                    explanation:
+                      'Thrashing is excessive memory paging overhead, a different problem from CPU scheduling fairness.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Preemption',
+                    correct: false,
+                    explanation:
+                      'Preemption is the act of interrupting a running process to run another — starvation is the unfair long-term outcome for a specific process.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 6,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: "What's the difference between concurrency and parallelism?",
+                explanation:
+                  'Concurrency is about structure (dealing with many things at once); parallelism is about execution (doing many things at the exact same instant).',
+                options: [
+                  {
+                    id: 'a',
+                    label:
+                      'Concurrency is structuring a program to handle multiple tasks that can be in progress at once (possibly interleaved on one core); parallelism is actually executing multiple tasks at the same instant on multiple cores',
+                    correct: true,
+                    explanation:
+                      'A single-core CPU can still be concurrent by interleaving tasks, but true parallelism requires multiple execution units running simultaneously.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'They are exactly the same thing',
+                    correct: false,
+                    explanation:
+                      'The distinction matters in practice: you can have concurrency without parallelism (interleaved on one core), but not the reverse.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Concurrency requires multiple CPUs; parallelism does not',
+                    correct: false,
+                    explanation:
+                      "This has it backwards — concurrency can happen on a single core via interleaving, while true parallelism specifically requires multiple cores.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'Parallelism only applies to single-threaded programs',
+                    correct: false,
+                    explanation:
+                      'Parallelism specifically involves multiple threads or processes executing at the same instant — it is not a single-threaded concept.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 7,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'Why might a multi-threaded program that worked fine on a single core suddenly misbehave on a multi-core CPU?',
+                explanation:
+                  'True simultaneous execution on separate cores can expose race conditions that single-core interleaving never triggered.',
+                options: [
+                  {
+                    id: 'a',
+                    label:
+                      'Threads can genuinely execute simultaneously on different cores, exposing race conditions on shared data that single-core interleaving might not have triggered',
+                    correct: true,
+                    explanation:
+                      'On a single core, the OS interleaves threads at fairly predictable points; on multiple cores, truly simultaneous access to shared data can hit timing windows that never occurred before.',
+                  },
+                  {
+                    id: 'b',
+                    label: "Multi-core CPUs don't support threads",
+                    correct: false,
+                    explanation:
+                      'Multi-core CPUs support threads fine — the issue is that true parallel execution surfaces timing bugs that single-core interleaving happened to hide.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Threads always run in a fixed, predictable order regardless of the number of cores',
+                    correct: false,
+                    explanation:
+                      "Thread execution order is not guaranteed even on one core, and multiple cores make truly simultaneous access possible, which is precisely the new risk.",
+                  },
+                  {
+                    id: 'd',
+                    label: 'This situation can never actually happen',
+                    correct: false,
+                    explanation:
+                      'This is a well-known real class of bugs — race conditions that only appear under true multi-core parallelism.',
+                  },
+                ],
+                solutions: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            title: 'Implementing Concurrency Control',
+            questions: [
+              {
+                type: 'fill_blank',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt: 'Complete the code so a withdrawal safely updates a shared balance.',
+                explanation:
+                  'Withdrawing money should subtract the amount from the balance, and doing it inside the lock prevents two concurrent withdrawals from corrupting the balance.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import threading
+
+balance = 100
+lock = threading.Lock()
+
+def withdraw(amount):
+    global balance
+    with lock:
+        if balance >= amount:
+            balance {{blank_1}} amount`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: '-=',
+                        distractors: ['+=', '=', '*='],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 2,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'Complete the producer/consumer code using a condition variable.',
+                explanation:
+                  'After adding an item, the producer notifies any waiting consumer threads that new data is available, waking them from condition.wait().',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import threading
+
+condition = threading.Condition()
+items = []
+
+def producer():
+    with condition:
+        items.append(1)
+        {{blank_1}}
+
+def consumer():
+    with condition:
+        while not items:
+            condition.wait()
+        items.pop()`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'condition.notify()',
+                        distractors: ['condition.wait()', 'condition.acquire()', 'items.append(1)'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 3,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'Complete the Round Robin scheduling simulation.',
+                explanation:
+                  "If the process still has remaining work after its time slice, it goes to the back of the queue to wait for its next turn — that's the defining behavior of round robin.",
+                options: null,
+                solutions: {
+                  python: {
+                    code: `from collections import deque
+
+def round_robin(processes, quantum):
+    queue = deque(processes)
+    order = []
+    while queue:
+        process = queue.popleft()
+        order.append(process.name)
+        process.remaining -= quantum
+        if process.remaining > 0:
+            {{blank_1}}
+    return order`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'queue.append(process)',
+                        distractors: ['queue.appendleft(process)', 'queue.append(process.name)', 'return order'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 4,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'Complete the code using a thread pool to fetch URLs concurrently.',
+                explanation:
+                  'executor.map takes the function itself (not a call to it) and applies it across the iterable of urls, running up to 4 at a time concurrently.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `from concurrent.futures import ThreadPoolExecutor
+
+def fetch(url):
+    return download(url)
+
+with ThreadPoolExecutor(max_workers=4) as executor:
+    results = list(executor.map({{blank_1}}, urls))`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'fetch',
+                        distractors: ['fetch()', 'urls', 'executor'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'fill_blank',
+                orderIndex: 5,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt: 'Complete the code so every call to add() is actually protected by the same lock.',
+                explanation:
+                  'Reusing the same lock instance for every call to add() is what actually provides mutual exclusion — creating a brand new Lock() each time would give every call its own lock, protecting nothing.',
+                options: null,
+                solutions: {
+                  python: {
+                    code: `import threading
+
+lock = threading.Lock()
+total = 0
+
+def add(value):
+    global total
+    with {{blank_1}}:
+        total += value`,
+                    blanks: [
+                      {
+                        id: 'blank_1',
+                        correctToken: 'lock',
+                        distractors: ['threading.Lock()', 'total', 'value'],
+                      },
+                    ],
+                  },
+                },
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 6,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A scheduler wants to avoid starvation while still giving priority to important processes, so it gradually increases the priority of processes that have waited a long time. What is this technique called?',
+                explanation: 'Gradually raising priority based on wait time is called aging.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Aging',
+                    correct: true,
+                    explanation:
+                      "Aging increases a waiting process's priority over time, eventually guaranteeing it will run and preventing indefinite starvation.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Preemption',
+                    correct: false,
+                    explanation:
+                      'Preemption is interrupting a running process to run another — it does not by itself describe gradually raising a waiting process\'s priority.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Thrashing',
+                    correct: false,
+                    explanation:
+                      'Thrashing is excessive memory paging overhead, unrelated to priority adjustment in scheduling.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Context switching',
+                    correct: false,
+                    explanation:
+                      'Context switching is the mechanical act of swapping which process is running, not a policy for adjusting priorities over time.',
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'pattern_recognition',
+                orderIndex: 7,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'A process is interrupted mid-execution so the CPU can run a different, higher-priority process, with the first process resumed later. What is this called?',
+                explanation: 'Forcibly interrupting a running process to run another is preemption.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'Preemption',
+                    correct: true,
+                    explanation:
+                      "Preemptive scheduling allows the OS to interrupt a running process's time slice to give the CPU to a higher-priority process.",
+                  },
+                  {
+                    id: 'b',
+                    label: 'Starvation',
+                    correct: false,
+                    explanation:
+                      'Starvation is a process never getting to run at all, not a single instance of being interrupted and resumed later.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Deadlock',
+                    correct: false,
+                    explanation:
+                      'Deadlock is processes stuck waiting on each other, unrelated to a scheduler interrupting a running process.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'Aging',
+                    correct: false,
+                    explanation:
+                      "Aging is gradually raising a waiting process's priority over time, not the act of interrupting a currently running one.",
+                  },
+                ],
+                solutions: null,
+              },
+              {
+                type: 'complexity',
+                orderIndex: 8,
+                difficulty: 'medium',
+                leetcodeRef: null,
+                prompt:
+                  'If context switches happen very frequently with very short time slices, what is the main downside?',
+                explanation:
+                  'Every switch has fixed overhead, so more frequent switches mean more time lost to that overhead relative to actual work.',
+                options: [
+                  {
+                    id: 'a',
+                    label: 'A larger fraction of total time goes to context-switching overhead instead of actual process work',
+                    correct: true,
+                    explanation:
+                      'Very short time slices mean the CPU spends proportionally more time saving/restoring state and less time actually making progress on any process.',
+                  },
+                  {
+                    id: 'b',
+                    label: 'The processes will produce incorrect results',
+                    correct: false,
+                    explanation:
+                      'Context switching frequency affects performance and fairness, not the correctness of the results a process computes.',
+                  },
+                  {
+                    id: 'c',
+                    label: 'Memory usage decreases',
+                    correct: false,
+                    explanation:
+                      'Context-switch frequency is a CPU time/overhead concern, not something that directly reduces memory usage.',
+                  },
+                  {
+                    id: 'd',
+                    label: 'There is no downside — more frequent switching is always better',
+                    correct: false,
+                    explanation:
+                      'This is why real schedulers tune time-slice length carefully — switching too often wastes CPU time on overhead rather than useful work.',
                   },
                 ],
                 solutions: null,
