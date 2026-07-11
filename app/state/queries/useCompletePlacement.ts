@@ -45,6 +45,8 @@ export function useCompletePlacement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['skillPath'] });
+      queryClient.invalidateQueries({ queryKey: ['profileStats'] });
+      queryClient.invalidateQueries({ queryKey: ['patternProgress'] });
     },
   });
 }

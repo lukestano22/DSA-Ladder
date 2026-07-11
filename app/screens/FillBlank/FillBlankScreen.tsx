@@ -1,28 +1,35 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '../../components/common/Button';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
 import { CodeBlock } from '../../components/code/CodeBlock';
 import { TokenPicker } from '../../components/code/TokenPicker';
+import { ProgressBar } from '../../components/gamification/ProgressBar';
 import { FeedbackBanner } from '../../components/question/FeedbackBanner';
 import { isBlankCorrect } from '../../lib/validation';
-import { colors, radius, spacing, typography } from '../../lib/theme';
+import { colors, spacing, typography } from '../../lib/theme';
+import { resolveQuestionScreen } from '../../navigation/questionRouting';
 import type { RootStackParamList } from '../../navigation/types';
 import { useCompleteLesson } from '../../state/queries/useCompleteLesson';
 import { useLessonQuestions } from '../../state/queries/useLessonQuestions';
 import { useLogAttempt } from '../../state/queries/useLogAttempt';
+import { useReviewQuestions } from '../../state/queries/useReviewQuestions';
 import { useSessionStore } from '../../state/stores/useSessionStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'FillBlank'>;
 
 export function FillBlankScreen({ route, navigation }: Props) {
-  const { lessonId, questionIndex = 0 } = route.params;
-  const questionsQuery = useLessonQuestions(lessonId);
+  const { lessonId, questionIndex = 0, isReview = false } = route.params;
+  const lessonQuestionsQuery = useLessonQuestions(!isReview ? lessonId ?? null : null);
+  const reviewQuestionsQuery = useReviewQuestions();
+  const questionsQuery = isReview ? reviewQuestionsQuery : lessonQuestionsQuery;
+
   const logAttempt = useLogAttempt();
   const completeLesson = useCompleteLesson();
+  const queryClient = useQueryClient();
 
   const startLesson = useSessionStore((state) => state.startLesson);
   const addSessionAttempt = useSessionStore((state) => state.addSessionAttempt);
@@ -39,22 +46,23 @@ export function FillBlankScreen({ route, navigation }: Props) {
   const solution = currentQuestion?.solutions?.python;
 
   useEffect(() => {
-    startLesson(lessonId);
-  }, [lessonId, startLesson]);
+    if (!isReview && lessonId) startLesson(lessonId);
+  }, [isReview, lessonId, startLesson]);
 
   // Mirror of QuestionScreen's redirect: if this index turns out to hold a
   // multiple-choice question, hand off instead of rendering blanks for it.
   useEffect(() => {
     if (currentQuestion && currentQuestion.type !== 'fill_blank') {
-      navigation.replace('Question', { lessonId, questionIndex });
+      const { params } = resolveQuestionScreen({
+        isPlacement: false,
+        isReview,
+        lessonId,
+        questionIndex,
+        questionType: currentQuestion.type,
+      });
+      navigation.replace('Question', params);
     }
-  }, [currentQuestion, lessonId, questionIndex, navigation]);
-
-  const progressStyle = useAnimatedStyle(() => ({
-    width: withTiming(totalQuestions > 0 ? `${((questionIndex + 1) / totalQuestions) * 100}%` : '0%', {
-      duration: 250,
-    }),
-  }));
+  }, [isReview, currentQuestion, lessonId, questionIndex, navigation]);
 
   if (questionsQuery.isLoading || currentQuestion?.type !== 'fill_blank') {
     return (
@@ -105,17 +113,24 @@ export function FillBlankScreen({ route, navigation }: Props) {
   const handleCheck = () => {
     setChecked(true);
     const correct = solution.blanks.every((blank) => isBlankCorrect(blank, filledTokens[blank.id]));
-    addSessionAttempt(correct);
     logAttempt.mutate({ questionId: currentQuestion.id, correct });
+    if (!isReview) addSessionAttempt(correct);
   };
 
   const handleContinue = () => {
     const nextIndex = questionIndex + 1;
+
     if (nextIndex >= totalQuestions) {
+      if (isReview) {
+        queryClient.invalidateQueries({ queryKey: ['reviewQuestions'] });
+        navigation.navigate('Main', { screen: 'Review' });
+        return;
+      }
+
       if (completeLesson.isPending) return;
       const attempts = useSessionStore.getState().sessionAttempts;
       completeLesson.mutate(
-        { lessonId, attempts },
+        { lessonId: lessonId as string, attempts },
         {
           onSuccess: (result) => {
             resetSession();
@@ -133,19 +148,20 @@ export function FillBlankScreen({ route, navigation }: Props) {
       );
       return;
     }
-    const nextQuestion = questions[nextIndex];
-    if (nextQuestion.type === 'fill_blank') {
-      navigation.replace('FillBlank', { lessonId, questionIndex: nextIndex });
-    } else {
-      navigation.replace('Question', { lessonId, questionIndex: nextIndex });
-    }
+
+    const { screen, params } = resolveQuestionScreen({
+      isPlacement: false,
+      isReview,
+      lessonId,
+      questionIndex: nextIndex,
+      questionType: questions[nextIndex].type,
+    });
+    navigation.replace(screen, params);
   };
 
   return (
     <ScreenContainer>
-      <View style={styles.progressTrack}>
-        <Animated.View style={[styles.progressFill, progressStyle]} />
-      </View>
+      <ProgressBar progress={totalQuestions > 0 ? (questionIndex + 1) / totalQuestions : 0} />
 
       <View style={styles.content}>
         <Text style={styles.prompt}>{currentQuestion.prompt}</Text>
@@ -175,17 +191,6 @@ export function FillBlankScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  progressTrack: {
-    height: 6,
-    borderRadius: radius.pill,
-    backgroundColor: colors.bgRaised,
-    marginTop: spacing.sm,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.accent,
-  },
   content: {
     flex: 1,
     paddingTop: spacing.lg,

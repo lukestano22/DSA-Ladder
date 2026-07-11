@@ -6,8 +6,9 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { Button } from '../../components/common/Button';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
+import { StatChip } from '../../components/gamification/StatChip';
 import { getStreakMessage } from '../../lib/streakMessages';
-import { colors, radius, spacing, typography } from '../../lib/theme';
+import { colors, spacing, typography } from '../../lib/theme';
 import type { RootStackParamList } from '../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'StreakCelebration'>;
@@ -38,12 +39,8 @@ export function StreakCelebrationScreen({ route, navigation }: Props) {
         <Text style={styles.streakLabel}>day streak</Text>
         <Text style={styles.message}>{getStreakMessage(currentStreak)}</Text>
         <View style={styles.chipRow}>
-          <View style={styles.chip}>
-            <Text style={styles.chipText}>{lessonsCompleted} lessons</Text>
-          </View>
-          <View style={styles.chip}>
-            <Text style={styles.chipText}>{Math.round(accuracy * 100)}% accuracy</Text>
-          </View>
+          <StatChip label={`${lessonsCompleted} lessons`} />
+          <StatChip label={`${Math.round(accuracy * 100)}% accuracy`} />
         </View>
       </View>
       <Button label="Continue" onPress={handleContinue} />
@@ -81,16 +78,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
     marginTop: spacing.lg,
-  },
-  chip: {
-    backgroundColor: colors.bgRaised,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-  },
-  chipText: {
-    color: colors.textPrimary,
-    fontFamily: typography.bodyMedium,
-    fontSize: typography.sizes.sm,
   },
 });
