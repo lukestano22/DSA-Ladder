@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { usePostHog } from 'posthog-react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { Button } from '../../components/common/Button';
@@ -16,9 +17,13 @@ type Props = NativeStackScreenProps<RootStackParamList, 'StreakCelebration'>;
 export function StreakCelebrationScreen({ route, navigation }: Props) {
   const { currentStreak, accuracy, lessonsCompleted } = route.params;
   const scale = useSharedValue(0.5);
+  const posthog = usePostHog();
 
   useEffect(() => {
     scale.value = withSpring(1, { damping: 8 });
+    posthog.capture('streak_celebration_shown', { currentStreak, accuracy, lessonsCompleted });
+    // Only fire once per mount — deps intentionally exclude posthog/props.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scale]);
 
   const flameStyle = useAnimatedStyle(() => ({

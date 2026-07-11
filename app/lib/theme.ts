@@ -8,6 +8,9 @@ export const colors = {
   error: '#D8785A', // muted coral-red for incorrect feedback — distinct from accent, desaturated so it doesn't compete
   locked: 'rgba(232,168,124,0.35)', // accent at low opacity for locked states
   border: 'rgba(244,237,228,0.12)',
+  accentTint: 'rgba(232,168,124,0.1)', // accent at low opacity, for selected-state fills
+  successTint: 'rgba(111,199,184,0.12)', // success at low opacity, for correct-state fills
+  errorTint: 'rgba(216,120,90,0.12)', // error at low opacity, for incorrect-state fills
 } as const;
 
 export const typography = {

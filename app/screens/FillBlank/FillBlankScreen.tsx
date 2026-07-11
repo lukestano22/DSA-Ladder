@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
+import { usePostHog } from 'posthog-react-native';
 
 import { Button } from '../../components/common/Button';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
@@ -30,6 +31,7 @@ export function FillBlankScreen({ route, navigation }: Props) {
   const logAttempt = useLogAttempt();
   const completeLesson = useCompleteLesson();
   const queryClient = useQueryClient();
+  const posthog = usePostHog();
 
   const startLesson = useSessionStore((state) => state.startLesson);
   const addSessionAttempt = useSessionStore((state) => state.addSessionAttempt);
@@ -114,6 +116,12 @@ export function FillBlankScreen({ route, navigation }: Props) {
     setChecked(true);
     const correct = solution.blanks.every((blank) => isBlankCorrect(blank, filledTokens[blank.id]));
     logAttempt.mutate({ questionId: currentQuestion.id, correct });
+    posthog.capture('question_answered', {
+      questionId: currentQuestion.id,
+      type: currentQuestion.type,
+      correct,
+      mode: isReview ? 'review' : 'lesson',
+    });
     if (!isReview) addSessionAttempt(correct);
   };
 
@@ -134,6 +142,11 @@ export function FillBlankScreen({ route, navigation }: Props) {
         {
           onSuccess: (result) => {
             resetSession();
+            posthog.capture('lesson_completed', {
+              lessonId: lessonId as string,
+              accuracy: result.accuracy,
+              streakExtended: result.streakExtended,
+            });
             if (result.streakExtended) {
               navigation.navigate('StreakCelebration', {
                 currentStreak: result.currentStreak,

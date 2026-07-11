@@ -15,6 +15,7 @@ import {
 } from '@expo-google-fonts/jetbrains-mono';
 
 import NetInfo from '@react-native-community/netinfo';
+import { PostHogProvider } from 'posthog-react-native';
 
 import { RootNavigator } from './app/navigation/RootNavigator';
 import { ensureSession } from './app/lib/auth';
@@ -107,10 +108,20 @@ export default function App() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <NavigationContainer theme={navigationTheme}>
-            <View style={styles.flex}>
-              <RootNavigator />
-              <StatusBar style="light" />
-            </View>
+            {/* autocapture off: its screen-tracking hook needs a
+                navigationRef wired to NavigationContainer, which is more
+                plumbing than this needs — explicit capture() calls at the
+                meaningful events (see screens) cover analytics instead. */}
+            <PostHogProvider
+              apiKey={process.env.EXPO_PUBLIC_POSTHOG_API_KEY}
+              options={{ host: process.env.EXPO_PUBLIC_POSTHOG_HOST }}
+              autocapture={false}
+            >
+              <View style={styles.flex}>
+                <RootNavigator />
+                <StatusBar style="light" />
+              </View>
+            </PostHogProvider>
           </NavigationContainer>
         </QueryClientProvider>
       </SafeAreaProvider>

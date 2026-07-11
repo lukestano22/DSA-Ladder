@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   cardSelected: {
     borderColor: colors.accent,
-    backgroundColor: 'rgba(232,168,124,0.1)',
+    backgroundColor: colors.accentTint,
   },
   radio: {
     width: 24,

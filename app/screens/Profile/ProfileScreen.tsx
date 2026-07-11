@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
+import { usePostHog } from 'posthog-react-native';
 
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
@@ -29,6 +30,7 @@ function formatSignupDate(iso: string): string {
 export function ProfileScreen() {
   const navigation = useNavigation<BottomTabNavigationProp<TabParamList>>();
   const queryClient = useQueryClient();
+  const posthog = usePostHog();
 
   const profileStats = useProfileStats();
   const userStats = useUserStats();
@@ -45,6 +47,7 @@ export function ProfileScreen() {
           text: 'Sign out',
           style: 'destructive',
           onPress: async () => {
+            posthog.capture('signed_out');
             await supabase.auth.signOut();
             queryClient.clear();
             await ensureSession();
@@ -55,6 +58,11 @@ export function ProfileScreen() {
         },
       ]
     );
+  };
+
+  const handleGoalChange = (minutes: number) => {
+    updateGoal.mutate(minutes);
+    posthog.capture('daily_goal_changed', { minutes });
   };
 
   if (profileStats.isLoading || userStats.isLoading) {
@@ -88,7 +96,7 @@ export function ProfileScreen() {
             return (
               <Pressable
                 key={goal.id}
-                onPress={() => updateGoal.mutate(goal.minutes)}
+                onPress={() => handleGoalChange(goal.minutes)}
                 style={[styles.goalPill, selected && styles.goalPillSelected]}
               >
                 <Text style={[styles.goalPillText, selected && styles.goalPillTextSelected]}>{goal.minutes} min</Text>
