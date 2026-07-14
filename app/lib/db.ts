@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import * as SQLite from 'expo-sqlite';
 
-import type { Difficulty, Question, QuestionType, Solutions } from '../types';
+import type { Diagram, Difficulty, Question, QuestionType, Solutions, Track } from '../types';
 
 // expo-sqlite's web backend needs SharedArrayBuffer (cross-origin
 // isolation headers a plain dev server doesn't send), so it hard-crashes
@@ -17,6 +17,7 @@ if (db) {
       id text primary key,
       slug text not null,
       name text not null,
+      track text not null,
       order_index integer not null,
       description text
     );
@@ -30,6 +31,7 @@ if (db) {
       id text primary key,
       unit_id text not null,
       order_index integer not null,
+      kind text not null,
       title text not null
     );
     create table if not exists questions (
@@ -42,7 +44,8 @@ if (db) {
       leetcode_ref text,
       explanation text not null,
       options text,
-      solutions text
+      solutions text,
+      diagram text
     );
     create table if not exists pending_attempts (
       id text primary key,
@@ -59,6 +62,7 @@ interface PatternRow {
   id: string;
   slug: string;
   name: string;
+  track: string;
   order_index: number;
   description: string | null;
 }
@@ -72,6 +76,7 @@ interface LessonRow {
   id: string;
   unit_id: string;
   order_index: number;
+  kind: string;
   title: string;
 }
 interface QuestionRow {
@@ -85,6 +90,7 @@ interface QuestionRow {
   explanation: string;
   options: unknown;
   solutions: unknown;
+  diagram: unknown;
 }
 interface PendingAttemptRow {
   id: string;
@@ -129,10 +135,11 @@ export function replaceCachedContent(content: ContentPayload) {
 
     for (const p of content.patterns) {
       db.runSync(
-        'insert into patterns (id, slug, name, order_index, description) values (?, ?, ?, ?, ?)',
+        'insert into patterns (id, slug, name, track, order_index, description) values (?, ?, ?, ?, ?, ?)',
         p.id,
         p.slug,
         p.name,
+        p.track,
         p.order_index,
         p.description
       );
@@ -148,18 +155,19 @@ export function replaceCachedContent(content: ContentPayload) {
     }
     for (const l of content.lessons) {
       db.runSync(
-        'insert into lessons (id, unit_id, order_index, title) values (?, ?, ?, ?)',
+        'insert into lessons (id, unit_id, order_index, kind, title) values (?, ?, ?, ?, ?)',
         l.id,
         l.unit_id,
         l.order_index,
+        l.kind,
         l.title
       );
     }
     for (const q of content.questions) {
       db.runSync(
         `insert into questions
-          (id, lesson_id, type, order_index, prompt, difficulty, leetcode_ref, explanation, options, solutions)
-          values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          (id, lesson_id, type, order_index, prompt, difficulty, leetcode_ref, explanation, options, solutions, diagram)
+          values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         q.id,
         q.lesson_id,
         q.type,
@@ -169,7 +177,8 @@ export function replaceCachedContent(content: ContentPayload) {
         q.leetcode_ref,
         q.explanation,
         q.options ? JSON.stringify(q.options) : null,
-        q.solutions ? JSON.stringify(q.solutions) : null
+        q.solutions ? JSON.stringify(q.solutions) : null,
+        q.diagram ? JSON.stringify(q.diagram) : null
       );
     }
   });
@@ -184,6 +193,7 @@ export function hasCachedContent(): boolean {
 function toQuestion(row: QuestionRow): Question {
   const options = typeof row.options === 'string' ? JSON.parse(row.options) : row.options;
   const solutions = typeof row.solutions === 'string' ? JSON.parse(row.solutions) : row.solutions;
+  const diagram = typeof row.diagram === 'string' ? JSON.parse(row.diagram) : row.diagram;
   return {
     id: row.id,
     lessonId: row.lesson_id,
@@ -195,6 +205,7 @@ function toQuestion(row: QuestionRow): Question {
     explanation: row.explanation,
     options: (options ?? null) as Question['options'],
     solutions: (solutions ?? null) as Solutions | null,
+    diagram: (diagram ?? null) as Diagram | null,
   };
 }
 
@@ -223,76 +234,37 @@ export function getCachedQuestionsByIds(ids: string[]): Question[] {
   return rows.map(toQuestion);
 }
 
-export function getCachedNonFillBlankQuestions(): Question[] {
-  if (!db) {
-    return memory.questions.filter((q) => q.type !== 'fill_blank').map(toQuestion);
-  }
-  const rows = db.getAllSync<QuestionRow>("select * from questions where type != 'fill_blank'");
-  return rows.map(toQuestion);
-}
+// Placement scoped to one track (Section 5.5 originally spanned every
+// lesson, but pre-completing OS lessons via a DSA-flavored placement quiz
+// never made sense once the two tracks became independently studyable).
+export function getCachedNonFillBlankQuestionsByTrack(track: Track): Question[] {
+  const isGradedType = (type: string) => type !== 'fill_blank' && type !== 'concept_slide';
 
-export interface SkillPathContentRow {
-  lessonId: string;
-  lessonTitle: string;
-  lessonOrderIndex: number;
-  unitId: string;
-  unitName: string;
-  unitOrderIndex: number;
-  patternId: string;
-  patternName: string;
-  patternSlug: string;
-  patternOrderIndex: number;
-}
-
-export function getCachedSkillPathContent(): SkillPathContentRow[] {
   if (!db) {
     const unitById = new Map(memory.units.map((u) => [u.id, u]));
     const patternById = new Map(memory.patterns.map((p) => [p.id, p]));
+    const lessonById = new Map(memory.lessons.map((l) => [l.id, l]));
 
-    return memory.lessons
-      .map((l): SkillPathContentRow | null => {
-        const unit = unitById.get(l.unit_id);
+    return memory.questions
+      .filter((q) => {
+        if (!isGradedType(q.type)) return false;
+        const lesson = lessonById.get(q.lesson_id);
+        const unit = lesson ? unitById.get(lesson.unit_id) : undefined;
         const pattern = unit ? patternById.get(unit.pattern_id) : undefined;
-        if (!unit || !pattern) return null;
-        return {
-          lessonId: l.id,
-          lessonTitle: l.title,
-          lessonOrderIndex: l.order_index,
-          unitId: unit.id,
-          unitName: unit.name,
-          unitOrderIndex: unit.order_index,
-          patternId: pattern.id,
-          patternName: pattern.name,
-          patternSlug: pattern.slug,
-          patternOrderIndex: pattern.order_index,
-        };
+        return pattern?.track === track;
       })
-      .filter((row): row is SkillPathContentRow => !!row)
-      .sort(
-        (a, b) =>
-          a.patternOrderIndex - b.patternOrderIndex ||
-          a.unitOrderIndex - b.unitOrderIndex ||
-          a.lessonOrderIndex - b.lessonOrderIndex
-      );
+      .map(toQuestion);
   }
 
-  return db.getAllSync<SkillPathContentRow>(`
-    select
-      l.id as lessonId,
-      l.title as lessonTitle,
-      l.order_index as lessonOrderIndex,
-      u.id as unitId,
-      u.name as unitName,
-      u.order_index as unitOrderIndex,
-      p.id as patternId,
-      p.name as patternName,
-      p.slug as patternSlug,
-      p.order_index as patternOrderIndex
-    from lessons l
-    join units u on u.id = l.unit_id
-    join patterns p on p.id = u.pattern_id
-    order by p.order_index, u.order_index, l.order_index
-  `);
+  const rows = db.getAllSync<QuestionRow>(
+    `select q.* from questions q
+     join lessons l on l.id = q.lesson_id
+     join units u on u.id = l.unit_id
+     join patterns p on p.id = u.pattern_id
+     where q.type not in ('fill_blank', 'concept_slide') and p.track = ?`,
+    track
+  );
+  return rows.map(toQuestion);
 }
 
 export interface PendingAttempt {

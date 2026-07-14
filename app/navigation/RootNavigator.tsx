@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { ConceptScreen } from '../screens/Concept/ConceptScreen';
 import { FillBlankScreen } from '../screens/FillBlank/FillBlankScreen';
 import { OnboardingScreen } from '../screens/Onboarding/OnboardingScreen';
 import { QuestionScreen } from '../screens/Question/QuestionScreen';
@@ -37,6 +38,7 @@ export function RootNavigator() {
       <Stack.Screen name="Main" component={TabNavigator} />
       <Stack.Screen name="Question" component={QuestionScreen} />
       <Stack.Screen name="FillBlank" component={FillBlankScreen} />
+      <Stack.Screen name="Concept" component={ConceptScreen} />
       <Stack.Screen
         name="StreakCelebration"
         component={StreakCelebrationScreen}

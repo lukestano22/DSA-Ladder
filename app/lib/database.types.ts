@@ -37,18 +37,21 @@ export type Database = {
       lessons: {
         Row: {
           id: string
+          kind: string
           order_index: number
           title: string
           unit_id: string
         }
         Insert: {
           id?: string
+          kind?: string
           order_index: number
           title: string
           unit_id: string
         }
         Update: {
           id?: string
+          kind?: string
           order_index?: number
           title?: string
           unit_id?: string
@@ -77,6 +80,7 @@ export type Database = {
           name: string
           order_index: number
           slug: string
+          track: string
         }
         Insert: {
           description?: string | null
@@ -84,6 +88,7 @@ export type Database = {
           name: string
           order_index: number
           slug: string
+          track: string
         }
         Update: {
           description?: string | null
@@ -91,11 +96,13 @@ export type Database = {
           name?: string
           order_index?: number
           slug?: string
+          track?: string
         }
         Relationships: []
       }
       questions: {
         Row: {
+          diagram: Json | null
           difficulty: string
           explanation: string
           id: string
@@ -108,6 +115,7 @@ export type Database = {
           type: string
         }
         Insert: {
+          diagram?: Json | null
           difficulty: string
           explanation: string
           id?: string
@@ -120,6 +128,7 @@ export type Database = {
           type: string
         }
         Update: {
+          diagram?: Json | null
           difficulty?: string
           explanation?: string
           id?: string
@@ -298,12 +307,15 @@ export type Database = {
           global_order: number | null
           is_completed: boolean | null
           lesson_id: string | null
+          lesson_kind: string | null
           lesson_order_index: number | null
           lesson_title: string | null
+          pattern_description: string | null
           pattern_id: string | null
           pattern_name: string | null
           pattern_order_index: number | null
           pattern_slug: string | null
+          pattern_track: string | null
           unit_id: string | null
           unit_name: string | null
           unit_order_index: number | null

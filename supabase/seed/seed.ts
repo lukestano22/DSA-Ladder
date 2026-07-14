@@ -29,6 +29,7 @@ async function seed() {
       .insert({
         slug: pattern.slug,
         name: pattern.name,
+        track: pattern.track,
         order_index: pattern.orderIndex,
         description: pattern.description,
       })
@@ -54,6 +55,7 @@ async function seed() {
           .insert({
             unit_id: unitRow.id,
             order_index: lesson.orderIndex,
+            kind: lesson.kind,
             title: lesson.title,
           })
           .select()
@@ -70,6 +72,7 @@ async function seed() {
           explanation: question.explanation,
           options: question.options,
           solutions: question.solutions,
+          diagram: question.diagram ?? null,
         }));
 
         const { error: questionsError } = await supabase.from('questions').insert(questionRows);

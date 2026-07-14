@@ -11,6 +11,7 @@ export type RootStackParamList = {
   Main: NavigatorScreenParams<TabParamList>;
   Question: { lessonId?: string; questionIndex?: number; isPlacement?: boolean; isReview?: boolean };
   FillBlank: { lessonId?: string; questionIndex?: number; isReview?: boolean };
+  Concept: { lessonId: string; nextLessonId: string };
   StreakCelebration: { currentStreak: number; accuracy: number; lessonsCompleted: number };
 };
 

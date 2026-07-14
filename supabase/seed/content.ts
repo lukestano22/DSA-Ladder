@@ -13,6 +13,10 @@ export interface SeedBlank {
   distractors: string[];
 }
 
+export type SeedDiagram =
+  | { kind: 'array_pointers'; values: number[]; pointers: { label: string; index: number }[] }
+  | { kind: 'linked_list'; nodes: string[]; pointers?: { label: string; index: number }[] };
+
 export interface SeedQuestion {
   type: QuestionType;
   orderIndex: number;
@@ -22,10 +26,12 @@ export interface SeedQuestion {
   explanation: string;
   options: SeedOption[] | null;
   solutions: { python: { code: string; blanks: SeedBlank[] } } | null;
+  diagram?: SeedDiagram | null;
 }
 
 export interface SeedLesson {
   orderIndex: number;
+  kind: 'concept' | 'quiz';
   title: string;
   questions: SeedQuestion[];
 }
@@ -39,6 +45,7 @@ export interface SeedUnit {
 export interface SeedPattern {
   slug: string;
   name: string;
+  track: 'dsa' | 'os';
   orderIndex: number;
   description: string;
   units: SeedUnit[];
@@ -48,6 +55,7 @@ export const patterns: SeedPattern[] = [
   {
     slug: 'two-pointers',
     name: 'Two Pointers',
+    track: 'dsa',
     orderIndex: 2,
     description:
       'Use two indices moving through a structure (often from both ends inward) to solve problems in linear time with constant extra space.',
@@ -58,6 +66,83 @@ export const patterns: SeedPattern[] = [
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Is Two Pointers?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Two Pointers means walking through a sequence with two indices instead of one, usually starting at opposite ends, so you can compare or combine elements without any extra memory.",
+                explanation: 'Two indices, one pass, zero extra space.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'array_pointers',
+                  values: [2, 7, 11, 15, 20, 26],
+                  pointers: [
+                    { label: 'left', index: 0 },
+                    { label: 'right', index: 5 },
+                  ],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "It works because the array is sorted: moving the left pointer up always increases the sum of the pair you're looking at, and moving the right pointer down always decreases it. That means you never have to double back and check a pair twice.",
+                explanation: 'Sorted order turns "search every pair" into "move the one pointer that helps."',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'array_pointers',
+                  values: [2, 7, 11, 15, 20, 26],
+                  pointers: [
+                    { label: 'left', index: 1 },
+                    { label: 'right', index: 4 },
+                  ],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "The pointers keep closing in from both ends until they meet, or until the condition you're checking (like a target sum) is satisfied. Each step rules out one element for good, so the whole array only gets scanned once.",
+                explanation: 'Each move permanently shrinks the range left to search.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'array_pointers',
+                  values: [2, 7, 11, 15, 20, 26],
+                  pointers: [
+                    { label: 'left', index: 2 },
+                    { label: 'right', index: 3 },
+                  ],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "You'll recognize this pattern from cues like: a sorted array, needing to find a pair or triplet, or comparing elements from both ends of a sequence (including a string, for palindrome checks). It runs in O(n) time using O(1) extra space, no hash map required.",
+                explanation: 'Sorted + pair-finding + no extra space allowed = reach for two pointers.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Spotting the Pattern',
             questions: [
               {
@@ -350,7 +435,8 @@ export const patterns: SeedPattern[] = [
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Implementing Two Pointers',
             questions: [
               {
@@ -682,6 +768,7 @@ export const patterns: SeedPattern[] = [
   {
     slug: 'sliding-window',
     name: 'Sliding Window',
+    track: 'dsa',
     orderIndex: 3,
     description:
       'Grow and shrink a contiguous window over an array or string to track a running property in linear time instead of re-scanning every subrange.',
@@ -692,6 +779,76 @@ export const patterns: SeedPattern[] = [
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Is Sliding Window?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Sliding Window means tracking a contiguous stretch of an array or string, growing it and shrinking it as you go, instead of re-checking every possible subrange from scratch.",
+                explanation: 'One window slides across the data instead of restarting every time.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'array_pointers',
+                  values: [4, 2, 1, 7, 8, 3, 5],
+                  pointers: [
+                    { label: 'start', index: 1 },
+                    { label: 'end', index: 3 },
+                  ],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "The end pointer expands the window one step at a time, adding a new element to whatever you're tracking (a sum, a count, a set of characters). When the window breaks a rule, like exceeding a target sum, the start pointer shrinks it from the left until the rule holds again.",
+                explanation: 'Expand from the right, contract from the left, only when the rule is broken.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'array_pointers',
+                  values: [4, 2, 1, 7, 8, 3, 5],
+                  pointers: [
+                    { label: 'start', index: 3 },
+                    { label: 'end', index: 4 },
+                  ],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Because both pointers only ever move forward, and never backward, each element is added to the window once and removed once. That's what keeps the whole scan at O(n), even though it feels like you're checking many subranges.",
+                explanation: 'Each pointer sweeps left to right exactly once, so the work stays linear.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Reach for Sliding Window when you see phrases like \"longest/shortest substring or subarray,\" \"contains at most/exactly k distinct,\" or any question about a contiguous run that has to satisfy some running condition.",
+                explanation: 'The keyword to listen for is "contiguous" — window problems are always about a run, not scattered elements.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Spotting the Pattern',
             questions: [
               {
@@ -984,7 +1141,8 @@ export const patterns: SeedPattern[] = [
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Implementing Sliding Window',
             questions: [
               {
@@ -1302,6 +1460,7 @@ export const patterns: SeedPattern[] = [
   {
     slug: 'fast-slow-pointers',
     name: 'Fast & Slow Pointers',
+    track: 'dsa',
     orderIndex: 4,
     description:
       'Move two pointers through a linked structure at different speeds to detect cycles, find midpoints, and solve problems in O(1) extra space.',
@@ -1312,6 +1471,76 @@ export const patterns: SeedPattern[] = [
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Is Fast & Slow Pointers?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Fast & Slow Pointers means walking two pointers through a linked structure at different speeds, usually one step at a time and two steps at a time, instead of using extra memory to remember where you've been.",
+                explanation: 'One slow step, one fast double-step, same list, no extra memory.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'linked_list',
+                  nodes: ['4', '8', '15', '16', '23'],
+                  pointers: [
+                    { label: 'slow', index: 0 },
+                    { label: 'fast', index: 0 },
+                  ],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "If the list has a cycle, the fast pointer eventually laps the slow one and they land on the same node — like two runners on a loop track. If the list ends cleanly, the fast pointer simply reaches the end first.",
+                explanation: 'A meeting point proves a cycle exists; running off the end proves it doesn’t.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'linked_list',
+                  nodes: ['4', '8', '15', '16', '23'],
+                  pointers: [
+                    { label: 'slow', index: 2 },
+                    { label: 'fast', index: 4 },
+                  ],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "The same trick finds the middle of a list in one pass: when the fast pointer reaches the end, the slow pointer (moving at half the speed) is sitting right in the middle, no need to count the length first.",
+                explanation: 'Fast finishes the list exactly when slow finishes half of it.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Reach for this pattern for linked-list problems that mention cycles, finding a middle node, or detecting a duplicate that behaves like a cycle. It solves in O(n) time using O(1) extra space, no hash set of visited nodes needed.",
+                explanation: 'Linked list + cycle or midpoint question = fast & slow pointers.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Spotting the Pattern',
             questions: [
               {
@@ -1604,7 +1833,8 @@ export const patterns: SeedPattern[] = [
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Implementing Fast & Slow Pointers',
             questions: [
               {
@@ -1925,6 +2155,7 @@ export const patterns: SeedPattern[] = [
   {
     slug: 'binary-search',
     name: 'Binary Search',
+    track: 'dsa',
     orderIndex: 5,
     description:
       'Repeatedly halve a sorted search range (or a range of candidate answers) to find a target in logarithmic time.',
@@ -1935,6 +2166,78 @@ export const patterns: SeedPattern[] = [
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Is Binary Search?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Binary Search means repeatedly cutting a sorted range in half, instead of scanning it one element at a time, so you find your answer in logarithmic time instead of linear time.",
+                explanation: 'Cut the search space in half on every step.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'array_pointers',
+                  values: [2, 5, 8, 12, 16, 23, 38, 45],
+                  pointers: [
+                    { label: 'lo', index: 0 },
+                    { label: 'mid', index: 3 },
+                    { label: 'hi', index: 7 },
+                  ],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Check the middle element: if it's your target, you're done. If it's too small, the target must be to the right, so you move `lo` past the middle. If it's too big, the target must be to the left, so you move `hi` before the middle.",
+                explanation: 'Comparing to the middle tells you which half to throw away.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'array_pointers',
+                  values: [2, 5, 8, 12, 16, 23, 38, 45],
+                  pointers: [
+                    { label: 'lo', index: 4 },
+                    { label: 'mid', index: 5 },
+                    { label: 'hi', index: 7 },
+                  ],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Because every step throws away half of what's left, an array of a million elements takes at most about 20 steps to search, not a million. That's the difference between O(log n) and O(n).",
+                explanation: 'Halving repeatedly shrinks even huge inputs to a handful of steps.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "It's not just for finding a value in a sorted array — the same halving idea applies any time you're searching over a range of possible answers where you can check \"is this answer big enough (or small enough)?\" and get a yes/no. That's called binary search on the answer.",
+                explanation: 'Sorted data, or a yes/no check over a range of answers — both are binary search.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Spotting the Pattern',
             questions: [
               {
@@ -2226,7 +2529,8 @@ export const patterns: SeedPattern[] = [
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Implementing Binary Search',
             questions: [
               {
@@ -2554,6 +2858,7 @@ def min_eating_speed(piles, h):
   {
     slug: 'dynamic-programming',
     name: 'Dynamic Programming',
+    track: 'dsa',
     orderIndex: 6,
     description:
       'Break a problem into overlapping subproblems and build up the answer from smaller, already-solved pieces instead of recomputing them.',
@@ -2564,6 +2869,62 @@ def min_eating_speed(piles, h):
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Is Dynamic Programming?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Dynamic Programming means breaking a problem into smaller subproblems, solving each one exactly once, and reusing those answers instead of recomputing them — the same way you'd remember 5 + 5 = 10 instead of re-adding it every time it comes up.",
+                explanation: 'Solve each subproblem once, then reuse the answer.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "It only applies when a problem has overlapping subproblems (the same smaller question gets asked again and again) and optimal substructure (the best overall answer is built from the best answers to those smaller questions). A classic example is Fibonacci: computing fib(5) naively recomputes fib(3) and fib(2) many times over.",
+                explanation: 'Look for repeated sub-questions whose best answers combine into the final answer.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "There are two ways to reuse those answers: memoization, where you write normal recursion but cache each result the first time you compute it, and tabulation, where you fill a table from the smallest subproblem up to the full problem in a loop. Both store the same information, just built top-down versus bottom-up.",
+                explanation: 'Top-down recursion with a cache, or bottom-up with a table — same idea either way.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "You'll recognize a DP problem from phrases like \"count the number of ways,\" \"find the minimum/maximum cost,\" or \"can you reach...\" combined with choices made step by step — think climbing stairs, coin change, or the knapsack problem.",
+                explanation: '"Count the ways" or "min/max cost" plus step-by-step choices signals DP.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Spotting the Pattern',
             questions: [
               {
@@ -2855,7 +3216,8 @@ def min_eating_speed(piles, h):
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Implementing Dynamic Programming',
             questions: [
               {
@@ -3152,6 +3514,7 @@ def min_eating_speed(piles, h):
   {
     slug: 'dsa-fundamentals',
     name: 'DSA Fundamentals',
+    track: 'dsa',
     orderIndex: 1,
     description:
       "The prerequisites: what time and space complexity actually mean, and what arrays and linked lists are, before diving into named patterns.",
@@ -3162,6 +3525,82 @@ def min_eating_speed(piles, h):
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'Complexity, Arrays & Linked Lists',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Time complexity (written as Big-O) describes how the number of steps your code takes grows as the input gets bigger — not the exact time in seconds, just the shape of the growth. Space complexity is the same idea, but for how much extra memory you use.",
+                explanation: 'Big-O measures how work scales with input size, not exact speed.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "O(1) means constant, the same number of steps no matter the input size, like reading one array element. O(n) means the steps grow in direct proportion to the input, like scanning every element once. O(n²) means the steps grow with the square of the input, like comparing every element to every other element with a nested loop.",
+                explanation: 'O(1) constant, O(n) linear, O(n²) quadratic — each grows differently as input scales.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "An array stores its elements in one contiguous block of memory, back to back. That's what makes indexing instant, `arr[3]` is a single O(1) jump to a known memory address, but inserting in the middle is slow, O(n), because everything after it has to shift over.",
+                explanation: 'Contiguous memory means instant index access, but costly middle-inserts.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'array_pointers',
+                  values: [9, 4, 7, 1, 6],
+                  pointers: [{ label: 'arr[3]', index: 3 }],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "A linked list instead stores each element in its own node, scattered anywhere in memory, with each node holding a pointer to the next one. Inserting or removing a node is a fast O(1) pointer update, but reaching the 4th element means walking the chain one node at a time, an O(n) walk.",
+                explanation: 'Scattered nodes make inserts cheap but force a step-by-step walk to reach any element.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'linked_list',
+                  nodes: ['9', '4', '7', '1', '6'],
+                  pointers: [{ label: 'head', index: 0 }],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 5,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Every pattern you'll learn after this is really just a smarter way to trade off between these costs, arrays vs. linked lists, and time vs. space, for a specific shape of problem. Knowing what O(1) vs O(n) vs O(n²) actually means is what lets you compare two solutions and tell which one is actually better.",
+                explanation: 'Every later pattern is a trade-off between these same costs — this is the vocabulary for comparing them.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Big-O & Complexity Basics',
             questions: [
               {
@@ -3452,7 +3891,8 @@ def min_eating_speed(piles, h):
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Arrays & Linked Lists 101',
             questions: [
               {
@@ -3749,6 +4189,7 @@ def min_eating_speed(piles, h):
   {
     slug: 'trees-bst',
     name: 'Trees & BSTs',
+    track: 'dsa',
     orderIndex: 7,
     description:
       'Traverse and manipulate binary trees and binary search trees using recursive (DFS) or level-by-level (BFS) strategies.',
@@ -3759,6 +4200,62 @@ def min_eating_speed(piles, h):
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Are Trees & BSTs?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "A binary tree is made of nodes, where each node points to at most two children, usually called left and right. There's no single \"next\" node like a linked list, once you're at a node, the tree branches.",
+                explanation: 'Each node branches into at most two children, not a single next node.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "A Binary Search Tree (BST) adds one rule: for every node, everything in its left subtree is smaller, and everything in its right subtree is bigger. That single rule is what makes searching, inserting, and deleting all roughly O(log n) on a balanced tree, each comparison eliminates one whole subtree.",
+                explanation: 'Left is always smaller, right is always bigger — that ordering is what makes search fast.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "There are two main ways to visit every node: DFS (depth-first search) dives all the way down one branch before backtracking, usually written as simple recursion, while BFS (breadth-first search) visits the tree level by level, using a queue. Which one you pick depends on what the problem is actually asking.",
+                explanation: 'DFS dives deep first with recursion; BFS spreads out level by level with a queue.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Reach for DFS when a question is about a path from root to leaf, or a property of a whole subtree (like its height or sum). Reach for BFS when a question mentions levels directly, like \"the average value at each level\" or \"the rightmost node you'd see at each level.\"",
+                explanation: '"Path" or "subtree" questions lean DFS; "level" questions lean BFS.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Spotting the Pattern',
             questions: [
               {
@@ -4043,7 +4540,8 @@ def min_eating_speed(piles, h):
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Implementing Tree Traversals',
             questions: [
               {
@@ -4337,6 +4835,7 @@ def level_order(root):
   {
     slug: 'backtracking',
     name: 'Backtracking',
+    track: 'dsa',
     orderIndex: 8,
     description:
       'Explore a branching space of choices by trying one, recursing, and undoing it to try the next — for enumerating combinations, permutations, and valid arrangements.',
@@ -4347,6 +4846,62 @@ def level_order(root):
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Is Backtracking?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Backtracking means trying one choice, recursing into it as if it were correct, and then undoing that choice to try the next one, exploring every possible path through a decision one branch at a time.",
+                explanation: 'Try a choice, recurse, then undo it and try the next one.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Picture it as a tree of decisions: at each node you pick one option, go one level deeper, and if that path leads nowhere useful (or you've explored it fully), you climb back up, remove that choice, and try the next branch instead. That \"undo\" step is what separates backtracking from plain recursion.",
+                explanation: 'The undo step is what makes it backtracking instead of just recursion.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "The real power move is pruning: if you can tell partway through that a path can never lead to a valid answer (say, a sequence already breaks a rule), you stop and back out immediately, instead of wasting time exploring every choice underneath it.",
+                explanation: 'Cutting off a bad path early is what keeps backtracking fast enough to be usable.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Reach for this pattern for problems that ask you to generate all combinations, permutations, or subsets, or to find a valid arrangement under constraints, like placing queens on a board so none attack each other, or solving a Sudoku grid.",
+                explanation: '"Generate all" or "find a valid arrangement" problems are the signal for backtracking.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Spotting the Pattern',
             questions: [
               {
@@ -4633,7 +5188,8 @@ def level_order(root):
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Implementing Backtracking',
             questions: [
               {
@@ -4947,6 +5503,7 @@ def level_order(root):
   {
     slug: 'heap-top-k',
     name: 'Heap / Top-K Elements',
+    track: 'dsa',
     orderIndex: 9,
     description:
       'Maintain a size-bounded heap to efficiently track the k largest, smallest, or most frequent elements without fully sorting the input.',
@@ -4957,6 +5514,66 @@ def level_order(root):
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Is Heap / Top-K?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "A heap is a tree-shaped structure that always keeps its smallest (or largest) element instantly accessible at the top, without ever fully sorting the rest of the data.",
+                explanation: 'The best element is always on top, ready in O(1) — everything else stays unsorted.',
+                options: null,
+                solutions: null,
+                diagram: {
+                  kind: 'array_pointers',
+                  values: [3, 9, 6, 21, 14, 8],
+                  pointers: [{ label: 'top', index: 0 }],
+                },
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "To keep only the k largest elements you've seen so far, keep a min-heap of size k: whenever a new element beats the smallest one in the heap, kick that smallest one out and let the new one in. The heap's top is always the weakest of your current \"top k,\" cheap to check and cheap to evict.",
+                explanation: 'For top-k largest, a min-heap of size k lets you evict the weakest contender in one step.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Adding or removing an element from a heap costs O(log n), because the heap only has to fix a single path from top to bottom, not re-sort everything. That's what makes tracking the top k of a huge, constantly-changing stream of n elements cost O(n log k) instead of sorting the whole thing at O(n log n).",
+                explanation: 'A heap update only fixes one root-to-leaf path, so it stays cheap even as data streams in.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Reach for a heap when a problem asks for the \"k largest/smallest,\" \"k most frequent,\" or needs to repeatedly pull the current best item while more items keep arriving, streaming data, a priority queue of tasks, or merging several sorted lists.",
+                explanation: '"Top k" or "repeatedly pull the best while more arrive" both point straight at a heap.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Spotting the Pattern',
             questions: [
               {
@@ -5243,7 +5860,8 @@ def level_order(root):
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Implementing Heaps',
             questions: [
               {
@@ -5543,7 +6161,8 @@ class MedianFinder:
   {
     slug: 'os-processes-memory',
     name: 'OS: Processes & Memory',
-    orderIndex: 10,
+    track: 'os',
+    orderIndex: 1,
     description:
       'The operating-systems fundamentals that come up in interviews: processes vs. threads, virtual memory, and how programs actually run on a machine.',
     units: [
@@ -5553,6 +6172,62 @@ class MedianFinder:
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Are Processes & Memory?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "A process is a running program with its own private chunk of memory, files, and resources. A thread is a unit of execution that lives inside a process, threads within the same process share that process's memory, which is what makes them lighter-weight but also riskier to coordinate.",
+                explanation: 'Processes get isolated memory; threads inside one process share it.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Switching between processes is expensive, the OS has to save and reload an entire memory context, while switching between threads in the same process is cheap, since the memory doesn't need to move. That trade-off is why a web server might use many threads instead of many processes to handle concurrent requests.",
+                explanation: 'Process switches reload memory context; thread switches inside one process don’t.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Virtual memory gives every process the illusion that it has the whole machine's memory to itself, addresses a program uses (virtual addresses) get translated by the OS and hardware into real physical memory locations behind the scenes. This is what lets two programs both think they own memory address 0x1000 without actually colliding.",
+                explanation: 'Virtual addresses are translated to real physical memory, so processes never collide.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "This translation also enables paging: memory is split into fixed-size chunks (pages), and only the pages a program is actively using need to sit in physical RAM. Pages it isn't using right now can be swapped out to disk, which is how a machine can run programs that, combined, want more memory than it physically has.",
+                explanation: 'Paging lets inactive memory get swapped to disk, so total demand can exceed physical RAM.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Processes & Memory Basics',
             questions: [
               {
@@ -5842,7 +6517,8 @@ class MedianFinder:
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Memory & Processes in Practice',
             questions: [
               {
@@ -6138,7 +6814,8 @@ if __name__ == '__main__':
   {
     slug: 'os-concurrency-scheduling',
     name: 'OS: Concurrency & Scheduling',
-    orderIndex: 11,
+    track: 'os',
+    orderIndex: 2,
     description:
       'How operating systems coordinate multiple threads safely and decide which process runs next.',
     units: [
@@ -6148,6 +6825,62 @@ if __name__ == '__main__':
         lessons: [
           {
             orderIndex: 1,
+            kind: 'concept',
+            title: 'What Are Concurrency & Scheduling?',
+            questions: [
+              {
+                type: 'concept_slide',
+                orderIndex: 1,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Concurrency means multiple threads make progress on overlapping time periods, whether or not they're literally running at the same instant. When two threads read and write the same shared data without coordination, you get a race condition, the final result depends on the unpredictable order the threads happened to run in.",
+                explanation: 'A race condition is when uncoordinated shared access makes the outcome depend on timing luck.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 2,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "A lock (or mutex) fixes this by letting only one thread into a piece of code, a critical section, at a time. Any other thread that wants in has to wait until the lock is released, which guarantees shared data is only ever touched by one thread at once.",
+                explanation: 'A lock lets only one thread touch shared data at a time; everyone else waits.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 3,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Locks introduce a new danger: deadlock. If thread A holds lock 1 and waits for lock 2, while thread B holds lock 2 and waits for lock 1, neither can ever proceed, they're stuck waiting on each other forever. Avoiding deadlock usually means always acquiring locks in the same, consistent order.",
+                explanation: 'Deadlock is two threads each waiting on a lock the other one holds — a permanent standstill.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+              {
+                type: 'concept_slide',
+                orderIndex: 4,
+                difficulty: 'easy',
+                leetcodeRef: null,
+                prompt:
+                  "Separately, the OS scheduler decides which of many ready processes or threads actually gets the CPU next, and for how long. Different scheduling strategies trade off fairness, responsiveness, and throughput differently, for example, round-robin gives every process a small fixed time slice in turn, which keeps things responsive but isn't always the most efficient use of the CPU.",
+                explanation: 'The scheduler picks who runs next; different strategies trade off fairness vs. efficiency.',
+                options: null,
+                solutions: null,
+                diagram: null,
+              },
+            ],
+          },
+          {
+            orderIndex: 2,
+            kind: 'quiz',
             title: 'Concurrency & Scheduling Basics',
             questions: [
               {
@@ -6435,7 +7168,8 @@ if __name__ == '__main__':
             ],
           },
           {
-            orderIndex: 2,
+            orderIndex: 3,
+            kind: 'quiz',
             title: 'Implementing Concurrency Control',
             questions: [
               {

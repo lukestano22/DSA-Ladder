@@ -1,11 +1,20 @@
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
-export type QuestionType = 'pattern_recognition' | 'complexity' | 'fill_blank';
+export type QuestionType = 'pattern_recognition' | 'complexity' | 'fill_blank' | 'concept_slide';
+
+export type Track = 'dsa' | 'os';
+
+export type LessonKind = 'concept' | 'quiz';
+
+export type Diagram =
+  | { kind: 'array_pointers'; values: number[]; pointers: { label: string; index: number }[] }
+  | { kind: 'linked_list'; nodes: string[]; pointers?: { label: string; index: number }[] };
 
 export interface Pattern {
   id: string;
   slug: string;
   name: string;
+  track: Track;
   orderIndex: number;
   description: string | null;
 }
@@ -21,6 +30,7 @@ export interface Lesson {
   id: string;
   unitId: string;
   orderIndex: number;
+  kind: LessonKind;
   title: string;
 }
 
@@ -59,6 +69,7 @@ export interface Question {
   explanation: string;
   options: Option[] | null;
   solutions: Solutions | null;
+  diagram: Diagram | null;
 }
 
 export interface UserProgress {
@@ -85,13 +96,4 @@ export interface UserStats {
   lastActiveDate: string | null;
   totalXp: number;
   dailyGoalMinutes: number;
-}
-
-export type NodeState = 'completed' | 'active' | 'locked';
-
-export interface SkillPathNode {
-  lesson: Lesson;
-  unit: Unit;
-  pattern: Pattern;
-  state: NodeState;
 }

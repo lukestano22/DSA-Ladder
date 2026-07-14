@@ -25,7 +25,7 @@ import { hasCachedContent } from './app/lib/db';
 import { colors } from './app/lib/theme';
 import { queryClient } from './app/lib/queryClient';
 
-const CONTENT_QUERY_KEYS = ['skillPath', 'lessonQuestions', 'placementQuestions', 'reviewQuestions'];
+const CONTENT_QUERY_KEYS = ['patternProgress', 'lessonQuestions', 'placementQuestions', 'reviewQuestions'];
 
 SplashScreen.preventAutoHideAsync();
 

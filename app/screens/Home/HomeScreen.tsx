@@ -1,21 +1,43 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
-import { SkillPath } from '../../components/path/SkillPath';
+import { EmptyState } from '../../components/common/EmptyState';
+import { LoadingState } from '../../components/common/LoadingState';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
-import { useSkillPath } from '../../state/queries/useSkillPath';
-import { useUserStats } from '../../state/queries/useUserStats';
+import { TopicList } from '../../components/topics/TopicList';
+import { resolveNextLesson } from '../../lib/topics';
 import { colors, radius, spacing, typography } from '../../lib/theme';
-import type { SkillPathNode } from '../../types';
+import { usePatternProgress, type PatternProgress } from '../../state/queries/usePatternProgress';
+import { useUserStats } from '../../state/queries/useUserStats';
+import type { Track } from '../../types';
+
+const TRACKS: { id: Track; label: string }[] = [
+  { id: 'dsa', label: 'DSA' },
+  { id: 'os', label: 'OS' },
+];
 
 export function HomeScreen() {
   const navigation = useNavigation();
-  const skillPath = useSkillPath();
+  const patternProgress = usePatternProgress();
   const userStats = useUserStats();
 
-  const handleNodePress = (node: SkillPathNode) => {
-    navigation.navigate('Question', { lessonId: node.lesson.id });
+  const [selectedTrack, setSelectedTrack] = useState<Track>('dsa');
+
+  const topics = (patternProgress.data ?? []).filter((pattern) => pattern.track === selectedTrack);
+
+  const handleTopicPress = (pattern: PatternProgress) => {
+    const next = resolveNextLesson(pattern.lessons);
+    if (!next) return;
+
+    if (next.kind === 'concept') {
+      const firstQuiz = pattern.lessons.find((lesson) => lesson.kind === 'quiz');
+      navigation.navigate('Concept', { lessonId: next.id, nextLessonId: firstQuiz?.id ?? next.id });
+      return;
+    }
+
+    navigation.navigate('Question', { lessonId: next.id, questionIndex: 0 });
   };
 
   return (
@@ -31,16 +53,29 @@ export function HomeScreen() {
         </View>
       </View>
 
-      {skillPath.isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.accent} />
-        </View>
-      ) : skillPath.isError ? (
-        <View style={styles.center}>
-          <Text style={styles.subtitle}>Couldn&apos;t load the skill path. Pull to retry soon.</Text>
-        </View>
+      <View style={styles.trackRow}>
+        {TRACKS.map((track) => {
+          const selected = track.id === selectedTrack;
+          return (
+            <Pressable
+              key={track.id}
+              onPress={() => setSelectedTrack(track.id)}
+              style={[styles.trackPill, selected && styles.trackPillSelected]}
+            >
+              <Text style={[styles.trackPillText, selected && styles.trackPillTextSelected]}>{track.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {patternProgress.isLoading ? (
+        <LoadingState />
+      ) : patternProgress.isError ? (
+        <EmptyState message="Couldn't load topics. Pull to retry soon." />
+      ) : topics.length === 0 ? (
+        <EmptyState message="No topics here yet." />
       ) : (
-        <SkillPath nodes={skillPath.data ?? []} onNodePress={handleNodePress} />
+        <TopicList patterns={topics} onTopicPress={handleTopicPress} />
       )}
     </ScreenContainer>
   );
@@ -68,17 +103,30 @@ const styles = StyleSheet.create({
     fontFamily: typography.bodyMedium,
     fontSize: typography.sizes.sm,
   },
-  center: {
+  trackRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  trackPill: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bgRaised,
+    borderRadius: radius.pill,
+    paddingVertical: spacing.sm,
   },
-  subtitle: {
+  trackPillSelected: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accent,
+  },
+  trackPillText: {
     color: colors.textSecondary,
-    fontFamily: typography.body,
+    fontFamily: typography.bodySemiBold,
     fontSize: typography.sizes.base,
-    textAlign: 'center',
-    paddingHorizontal: spacing.lg,
+  },
+  trackPillTextSelected: {
+    color: colors.bg,
   },
 });
